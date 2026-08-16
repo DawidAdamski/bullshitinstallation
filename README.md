@@ -96,6 +96,10 @@ verdict ────────────────────────
 brew install DawidAdamski/bsi/bsi
 ```
 
+Installs a prebuilt binary — no build dependencies, no Rust toolchain, a couple
+of seconds. `brew install --HEAD DawidAdamski/bsi/bsi` builds from source
+instead, if you would rather compile it yourself.
+
 **Cargo** (all platforms)
 
 ```sh
@@ -110,7 +114,8 @@ cd bullshitinstallation
 cargo build --release      # binary at target/release/bsi
 ```
 
-No runtime dependencies. Publishing to Homebrew, Scoop and WinGet is documented
+No runtime dependencies — the binary links against nothing but system
+libraries. Publishing to Homebrew, Scoop and WinGet is documented
 in [`packaging/RELEASING.md`](packaging/RELEASING.md), with a ready formula at
 [`packaging/homebrew/bsi.rb`](packaging/homebrew/bsi.rb).
 
