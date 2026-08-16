@@ -1,0 +1,11 @@
+/target
+
+# bsi's own trust store, if anyone points BSI_HOME at the working tree
+/bsihome
+*.sha256
+
+# editors / OS
+.DS_Store
+.idea/
+.vscode/
+*.swp
