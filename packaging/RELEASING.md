@@ -38,6 +38,9 @@ path requires a Rust toolchain.
 
 ## Step 1 — tag
 
+Run `scripts/check-macos.sh` first: it catches macOS failures before the tag
+exists, without waiting for a GitHub runner.
+
 ```sh
 cd path/to/bullshitinstallation
 # bump `version` in Cargo.toml first if this is not the initial release
@@ -53,6 +56,10 @@ plus a `.sha256`.
 gh run watch --exit-status          # wait for it
 gh release view v0.2.0              # confirm 10 assets
 ```
+
+If a macOS job was cancelled because no runner was available, rerun it with
+`gh run rerun <run-id> --failed`. Do not continue until all 10 assets are there:
+the formula needs both macOS binaries.
 
 ## Step 2 — collect the digests
 

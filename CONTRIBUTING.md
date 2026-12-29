@@ -20,6 +20,10 @@ cargo fmt --all --check
 
 CI runs the test suite on Linux, macOS and Windows, plus `fmt` and `clippy`.
 
+On an Apple Silicon Mac, `scripts/check-macos.sh` tests and builds both macOS
+targets locally, the Intel one under Rosetta. Use it when GitHub has no macOS
+runner free.
+
 ## Code layout
 
 | Path | What's in it |
