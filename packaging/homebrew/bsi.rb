@@ -28,23 +28,23 @@ class Bsi < Formula
 
   on_macos do
     on_arm do
-      url "https://github.com/DawidAdamski/bullshitinstallation/releases/download/v0.1.0/bsi-aarch64-apple-darwin.tar.gz"
-      sha256 "568a9ce5e0af758479900c458d27dfa3ef3b991d8246b3c2bcd386305ca2fa2f"
+      url "https://github.com/DawidAdamski/bullshitinstallation/releases/download/v0.1.1/bsi-aarch64-apple-darwin.tar.gz"
+      sha256 "b685456bcdf7a3c27a688ec1ec8501407a6d334e1173c13569da1b573ab1da93"
     end
     on_intel do
-      url "https://github.com/DawidAdamski/bullshitinstallation/releases/download/v0.1.0/bsi-x86_64-apple-darwin.tar.gz"
-      sha256 "4e59aae513c63804b09fff91d7e2d8f5ed66fb0874215d6484a202d99de3cbfc"
+      url "https://github.com/DawidAdamski/bullshitinstallation/releases/download/v0.1.1/bsi-x86_64-apple-darwin.tar.gz"
+      sha256 "c38bddd0cbb6ca86352b3be4c04b777d643af164a21c264b0e17bd1bb8395e0c"
     end
   end
 
   on_linux do
     on_arm do
-      url "https://github.com/DawidAdamski/bullshitinstallation/releases/download/v0.1.0/bsi-aarch64-unknown-linux-gnu.tar.gz"
-      sha256 "ce1f28b3712a5f43b8e05ce5d133d1e6a674fad307ed0755822e5f87c726073f"
+      url "https://github.com/DawidAdamski/bullshitinstallation/releases/download/v0.1.1/bsi-aarch64-unknown-linux-gnu.tar.gz"
+      sha256 "794a74d2fb40e34e88df8698f5ae0b48f64e179d44e6908e08696520e05b91d8"
     end
     on_intel do
-      url "https://github.com/DawidAdamski/bullshitinstallation/releases/download/v0.1.0/bsi-x86_64-unknown-linux-gnu.tar.gz"
-      sha256 "de921a7a942ecda6fb2d7389e77baad0df24441cc83fbc38fdb99010104608ff"
+      url "https://github.com/DawidAdamski/bullshitinstallation/releases/download/v0.1.1/bsi-x86_64-unknown-linux-gnu.tar.gz"
+      sha256 "4acc143051d44507c2c5c6ea0ca0149acc3637e0c4575e0f3e8a2829ef500ddd"
     end
   end
 
