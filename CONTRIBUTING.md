@@ -1,0 +1,67 @@
+# Contributing to `bsi`
+
+## Build
+
+```sh
+git clone https://github.com/DawidAdamski/bullshitinstallation
+cd bullshitinstallation
+cargo build --release      # binary at target/release/bsi
+```
+
+`brew install --HEAD DawidAdamski/bsi/bsi` also builds from source.
+
+## Test
+
+```sh
+cargo test
+cargo clippy --all-targets -- -D warnings
+cargo fmt --all --check
+```
+
+CI runs the test suite on Linux, macOS and Windows, plus `fmt` and `clippy`.
+
+## Code layout
+
+| Path | What's in it |
+| --- | --- |
+| `src/parse.rs` | One-liner tokenizer and recipe extraction |
+| `src/fetch.rs` | HTTPS download, redirect chain, cloaking check |
+| `src/scan/rules.rs` | The 65 pattern rules |
+| `src/scan/mod.rs` | Scan engine and structural checks |
+| `src/assess.rs` | Findings → verdict |
+| `src/report.rs` | Terminal rendering, diffs, script view |
+| `src/review.rs` | The prompt |
+| `src/exec.rs` | Running the approved file |
+| `src/trust.rs` | Pinning and the trust store |
+
+## Adding a rule
+
+Adding a rule is one entry in `src/scan/rules.rs` — an id, a severity, a
+category, a plain-language reason, and a regex:
+
+```rust
+r(
+    "SH999", High, Shell, Persistence,
+    "Short title shown in the report",
+    "Why this matters, in words the reader can act on.",
+    r"your\s+regex",
+),
+```
+
+`scan::tests::all_rules_compile` fails the build if a pattern is malformed, and
+`rule_ids_are_unique` catches copy-paste collisions. Please add a test
+demonstrating the rule fires — and, if it could plausibly fire on a legitimate
+installer, one demonstrating that it doesn't.
+
+## Releasing
+
+Tagging, the Homebrew tap and other package managers are covered in
+[`packaging/RELEASING.md`](packaging/RELEASING.md).
+
+## Licensing and credit
+
+Unless you explicitly state otherwise, any contribution you intentionally submit
+for inclusion shall be dual-licensed under [Apache-2.0](LICENSE-APACHE) and
+[MIT](LICENSE-MIT), without any additional terms or conditions.
+
+Contributions are credited in the commit history and release notes.
