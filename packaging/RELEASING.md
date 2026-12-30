@@ -57,9 +57,18 @@ gh run watch --exit-status          # wait for it
 gh release view v0.2.0              # confirm 10 assets
 ```
 
-If a macOS job was cancelled because no runner was available, rerun it with
-`gh run rerun <run-id> --failed`. Do not continue until all 10 assets are there:
-the formula needs both macOS binaries.
+**Do not wait for GitHub's macOS runners.** They are often unavailable, and each
+attempt takes 15 minutes to be cancelled. Cancel the run, so that it cannot
+replace the file later, and build the missing asset on an Apple Silicon Mac:
+
+```sh
+gh run cancel <run-id>
+scripts/build-macos-release.sh v0.2.0       # add x86_64-apple-darwin for Intel
+gh release upload v0.2.0 target/release-assets/bsi-aarch64-apple-darwin.tar.gz*
+```
+
+Say in the release notes which files were built outside CI. Do not continue
+until all 10 assets are there: the formula needs both macOS binaries.
 
 ## Step 2 — collect the digests
 
