@@ -1,8 +1,9 @@
 # WinUtil: measure once, download twice
 
 - **Command:** `irm christitus.com/win | iex`, in PowerShell as administrator
-- **Script:** [`winutil.ps1` 26.12.13](https://github.com/ChrisTitusTech/winutil/releases/download/26.12.13/winutil.ps1), as served on 30 December 2026
-- **bsi says:** `BLOCKED`
+- **Version:** [`winutil.ps1` 26.12.13](https://github.com/ChrisTitusTech/winutil/releases/download/26.12.13/winutil.ps1), the newest release
+- **Checked:** 30 December 2026, as served that day
+- **bsi says:** `BLOCKED` (bsi 0.2.0)
 
 Chris Titus's Windows Utility cleans up Windows, and a lot of people love it for
 that. It needs administrator rights, and that is fair. So the way it gets onto the

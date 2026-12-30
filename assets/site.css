@@ -37,22 +37,30 @@ a { color: var(--link); text-underline-offset: .18em; }
 .label { margin: 0; background: var(--sheet); display: grid; grid-template-columns: 1fr 1fr; border: 2px solid var(--ink); transform: rotate(-1.6deg); }
 .label div { padding: .6rem .9rem .75rem; border-top: 2px solid var(--ink); }
 .label div:nth-child(odd) { border-left: 2px solid var(--ink); }
-.label .wide { grid-column: 1 / -1; border: 0; background: var(--strap); }
+.label div.wide { grid-column: 1 / -1; border: 0; background: var(--strap); }
 .label dt { font-size: .85rem; }
 .label dd { margin: 0; font-weight: 700; line-height: 1.3; }
 .label code { font-weight: 700; background: none; padding: 0; }
+
+/* An entry has the same label as the front page, filled in from its Markdown. */
+.entry .hull { padding-block: clamp(2rem, 5vw, 4rem); grid-template-columns: minmax(0, 1.1fr) minmax(20rem, 1fr); }
+.entry h1 { font-size: clamp(3rem, 8vw, 5.75rem); line-height: .9; }
+.entry .label { transform: none; }
+.entry .label dd { font-weight: 500; overflow-wrap: anywhere; }
+.entry .label div.wide:last-child { background: var(--sheet); border-top: 2px solid var(--ink); border-left: 0; }
+.entry .label div:last-child code { font: 800 2.4rem/1.1 "Shoulders", Impact, sans-serif; display: block; }
 
 main { max-width: calc(var(--measure) + 3rem); margin: 0 auto; padding: 3rem 1.5rem 4rem; }
 main h1 { font: 800 clamp(2.8rem, 8vw, 4.75rem)/.95 "Shoulders", Impact, sans-serif; margin: 0 0 2rem; text-wrap: balance; }
 main h2 { font-size: 1.65rem; line-height: 1.2; margin: 3rem 0 1rem; text-wrap: balance; }
 main li { margin: .4rem 0; }
-/* What an entry is about: command, script, verdict. */
-main > h1 + ul { list-style: none; margin: 0 0 2rem; padding: 1rem 1.2rem; background: var(--sheet); border: 2px solid var(--ink); }
 /* "Line 162:" belongs to the quote below it. */
 p:has(+ div.highlighter-rouge) { margin-bottom: .4rem; }
 p + div.highlighter-rouge pre { margin-top: 0; }
 main p, main li { overflow-wrap: break-word; }
 main.manifest { max-width: 60rem; }
+main.wide-table { max-width: 60rem; }
+main.wide-table > :not(table, h1) { max-width: var(--measure); }
 main.manifest > p, main.manifest > ul { max-width: var(--measure); }
 
 /* The eight points are numbered lines of cargo: people refer to them by number. */
@@ -70,12 +78,14 @@ table { width: 100%; border-collapse: collapse; background: var(--sheet); border
 th, td { text-align: left; vertical-align: top; padding: .75rem 1rem; }
 td { border-top: 1px solid var(--rule); }
 td:first-child { font-weight: 700; }
+td:last-child code { white-space: nowrap; }
 
 footer { border-top: 1px solid var(--rule); }
 footer p { max-width: 72rem; margin: auto; padding: 1.5rem; font-size: 1rem; }
 
 @media (max-width: 52rem) {
   .hull { grid-template-columns: 1fr; gap: 2.5rem; }
+  .entry .hull { grid-template-columns: minmax(0, 1fr); }
   .label { max-width: 26rem; }
 }
 @media (max-width: 36rem) {

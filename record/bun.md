@@ -2,8 +2,12 @@
 
 - **Commands:** `curl -fsSL https://bun.sh/install | bash` and, on Windows,
   `powershell -c "irm bun.sh/install.ps1|iex"`
-- **Scripts:** [`install.sh`](https://github.com/oven-sh/bun/blob/9749a871ac9f4fec0bc51eea60116890314e5e37/src/runtime/cli/install.sh) and [`install.ps1`](https://github.com/oven-sh/bun/blob/9749a871ac9f4fec0bc51eea60116890314e5e37/src/runtime/cli/install.ps1), as served on 30 December 2026
-- **bsi says:** `REVIEW NEEDED`
+- **Version:** [`install.sh`](https://github.com/oven-sh/bun/blob/9749a871ac9f4fec0bc51eea60116890314e5e37/src/runtime/cli/install.sh) and
+  [`install.ps1`](https://github.com/oven-sh/bun/blob/9749a871ac9f4fec0bc51eea60116890314e5e37/src/runtime/cli/install.ps1) at `9749a87` from 18 December 2026.
+  The newest release was v1.5.0
+- **Checked:** 30 December 2026, as served that day
+- **bsi says:** `REVIEW NEEDED` (bsi after 0.2.0). Version 0.2.0 blocks
+  the Windows script. That was our false alarm, and it is fixed
 
 Bun is fast. The Windows command is so fast that it leaves without its `https://`.
 

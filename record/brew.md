@@ -1,8 +1,9 @@
 # Homebrew: the one to copy from
 
 - **Command:** `/bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"`
-- **Script:** [`install.sh`](https://github.com/Homebrew/install/blob/d17e74230425aaad45f4c5da9c7d563744cb9b80/install.sh), as served on 30 December 2026
-- **bsi says:** `REVIEW NEEDED`
+- **Version:** [`install.sh` at `d17e742`](https://github.com/Homebrew/install/blob/d17e74230425aaad45f4c5da9c7d563744cb9b80/install.sh) from 2 December 2026
+- **Checked:** 30 December 2026, as served that day
+- **bsi says:** `REVIEW NEEDED` (bsi 0.2.0)
 
 If everybody wrote install scripts like Homebrew, this record would be short. It is
 here for two reasons: to show how it is done, and because half the internet copied

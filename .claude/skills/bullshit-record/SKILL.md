@@ -25,8 +25,12 @@ one wrong claim does the opposite, so facts come before jokes.
 5. **Write** `record/NAME.md` in the shape of `record/ollama.md`: what it does,
    why it matters, what it could do instead, credit where it is due, until then.
    Pick at most three problems. Put "Line 162:", linked to that line in the
-   source, above every quoted block.
-6. **Check** with `scripts/check-record.py`, and add a row to `record/README.md`.
+   source, above every quoted block. The list under the title is the label on the
+   website, so keep its names: Command, Version (tag, or first 7 characters of the
+   commit, and its date), Checked (the day), and bsi says (verdict and the `bsi`
+   version that gave it). If the released `bsi` says something else, tell the reader.
+6. **Check** with `scripts/check-record.py`, and add a row to `record/README.md`. The
+   website needs nothing else: it builds the page and its label from the entry.
 7. **Show the draft and stop.** A person decides whether it is published. Do not
    open issues or pull requests in the project you wrote about.
 

@@ -1,8 +1,10 @@
 # Ollama: checksums are for other people
 
 - **Command:** `curl -fsSL https://ollama.com/install.sh | sh`
-- **Script:** [`scripts/install.sh`](https://github.com/ollama/ollama/blob/2b95a20bcbcc7c872174c82fca71490b140d8415/scripts/install.sh), as served on 30 December 2026
-- **bsi says:** `DANGEROUS`
+- **Version:** [`install.sh` at `2b95a20`](https://github.com/ollama/ollama/blob/2b95a20bcbcc7c872174c82fca71490b140d8415/scripts/install.sh) from 22 December 2026.
+  The newest release was v0.40.26
+- **Checked:** 30 December 2026, as served that day
+- **bsi says:** `DANGEROUS` (bsi 0.2.0)
 
 You wanted to chat with a llama. On a Linux machine with an NVIDIA card and no
 driver, you may also get a new package repository, kernel headers and a kernel

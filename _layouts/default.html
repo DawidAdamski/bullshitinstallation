@@ -1,13 +1,17 @@
 {%- assign home = "/" | relative_url -%}
 {%- assign record = site.pages | where: "path", "record/README.md" | first -%}
+{%- comment -%} The title comes from the heading: page.title loses "|", and the README has none. {%- endcomment -%}
+{%- assign heading = content | split: "</h1>" | first | split: "<h1" | last | prepend: "<h1" | strip_html | strip -%}
+{%- assign is_entry = false -%}
+{%- if page.path contains "record/" and page.path != "record/README.md" -%}{%- assign is_entry = true -%}{%- endif -%}
 <!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>{% if page.url == "/" %}{{ site.title }}{% else %}{{ page.title }} | {{ site.title }}{% endif %}</title>
+  <title>{% if page.url == "/" %}{{ site.title }}{% else %}{{ heading }} | {{ site.title }}{% endif %}</title>
   <meta name="description" content="{{ site.description }}">
-  <meta property="og:title" content="{% if page.url == "/" %}{{ site.title }}{% else %}{{ page.title }}{% endif %}">
+  <meta property="og:title" content="{% if page.url == "/" %}{{ site.title }}{% else %}{{ heading }}{% endif %}">
   <meta property="og:description" content="{{ site.description }}">
   <meta name="theme-color" content="#14566b">
   <link rel="stylesheet" href="{{ "/assets/site.css" | relative_url }}">
@@ -48,8 +52,28 @@
 <table>{{ table[1] | split: "</table>" | first }}</table>
 </section>
 </main>
-{% else %}
+{% elsif is_entry %}
+{%- comment -%} The list under the title of an entry becomes its shipping label. {%- endcomment -%}
+{%- assign after_title = content | split: "</h1>" -%}
+{%- assign list = after_title[1] | split: "</ul>" | first -%}
+{%- assign facts = list | split: "<li>" -%}
+<div class="container entry">
+  <div class="hull">
+    <div class="stencil"><h1>{{ heading }}</h1></div>
+    <dl class="label" aria-label="What was checked">
+      {%- for fact in facts offset: 1 -%}
+      {%- assign pair = fact | split: "</strong>" -%}
+      {%- assign name = pair[0] | strip_html | remove: ":" | strip %}
+      <div{% if forloop.first or forloop.last %} class="wide"{% endif %}><dt>{{ name }}</dt><dd>{{ pair[1] | remove: "</li>" | strip }}</dd></div>
+      {%- endfor %}
+    </dl>
+  </div>
+</div>
 <main id="content">
+{{ after_title[1] | remove_first: list | remove_first: "</ul>" }}
+</main>
+{% else %}
+<main id="content"{% if page.url == "/record/" %} class="wide-table"{% endif %}>
 {{ content }}
 </main>
 {% endif %}

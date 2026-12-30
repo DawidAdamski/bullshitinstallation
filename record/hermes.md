@@ -1,9 +1,11 @@
 # Hermes Agent: no curl|sh, says the curl|bash
 
 - **Command:** `curl -fsSL https://hermesagent.com/install.sh | bash`
-- **Script:** [`scripts/install.sh`](https://github.com/NousResearch/hermes-agent/blob/a725997be99b880c339b3386ac502d5e78049922/scripts/install.sh), as served on 30 December 2026
-- **bsi says:** `DANGEROUS`, partly because of commands that only appear in its
-  messages
+- **Version:** [`install.sh` at `a725997`](https://github.com/NousResearch/hermes-agent/blob/a725997be99b880c339b3386ac502d5e78049922/scripts/install.sh) from 30 December 2026.
+  The newest release was v1.1.2
+- **Checked:** 30 December 2026, as served that day
+- **bsi says:** `DANGEROUS` (bsi 0.2.0), partly because of commands that
+  only appear in its messages
 
 This one hurts, because the script is good. It is careful, well commented and
 better at checking downloads than most. You are just asked
