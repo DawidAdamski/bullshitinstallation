@@ -330,190 +330,20 @@ fn parse_inner(command: &str, raw: &str, notes: &mut Vec<Note>, depth: usize) ->
     if tokens.is_empty() {
         bail!("could not tokenize the command");
     }
-
-    // A PowerShell host wrapping an inline command: unwrap and re-parse the
-    // inner script, but remember the host flags — `-ExecutionPolicy Bypass` is
-    // itself part of what makes these one-liners bad.
-    let head = program_name(&tokens[0].text);
-    if matches!(head.as_str(), "powershell" | "pwsh" | "cmd") {
-        let mut inner: Option<String> = None;
-        let mut i = 1;
-        while i < tokens.len() {
-            let t = tokens[i].text.to_ascii_lowercase();
-            match t.as_str() {
-                "-c" | "-command" | "/c" | "-noprofile" | "-nop" | "-w" | "-windowstyle"
-                | "-executionpolicy" | "-ep" | "-e" | "-encodedcommand" | "-enc" => {
-                    if t == "-executionpolicy" || t == "-ep" {
-                        let val = tokens
-                            .get(i + 1)
-                            .map(|t| t.text.clone())
-                            .unwrap_or_default();
-                        notes.push(Note::danger(format!(
-                            "one-liner sets PowerShell -ExecutionPolicy {val}, disabling the OS's own script-signing check"
-                        )));
-                        i += 2;
-                        continue;
-                    }
-                    if t == "-e" || t == "-encodedcommand" || t == "-enc" {
-                        bail!(
-                            "the command uses -EncodedCommand (base64). Decode it yourself before trusting it; \
-                             bsi will not silently execute obfuscated command lines."
-                        );
-                    }
-                    if t == "-w" || t == "-windowstyle" {
-                        let val = tokens
-                            .get(i + 1)
-                            .map(|t| t.text.clone())
-                            .unwrap_or_default();
-                        if val.eq_ignore_ascii_case("hidden") {
-                            notes.push(Note::danger(
-                                "one-liner runs with -WindowStyle Hidden, concealing the process from the user",
-                            ));
-                        }
-                        i += 2;
-                        continue;
-                    }
-                    if t == "-c" || t == "-command" || t == "/c" {
-                        inner = tokens.get(i + 1).map(|t| t.text.clone());
-                        break;
-                    }
-                    i += 1;
-                }
-                _ => i += 1,
-            }
-        }
-        if let Some(inner) = inner {
-            let mut r = parse_inner(&inner, raw, notes, depth + 1)?;
-            r.interpreter = Interpreter::PowerShell;
-            return Ok(r);
-        }
+    if let Some(inner) = unwrap_powershell(&tokens, notes)? {
+        let mut recipe = parse_inner(&inner, raw, notes, depth + 1)?;
+        recipe.interpreter = Interpreter::PowerShell;
+        return Ok(recipe);
     }
 
     let stages = stages(&tokens);
+    let (url, downloader) = find_download(&stages, command, notes)?;
+    let target = find_target(&stages);
+    let interpreter = target
+        .interpreter
+        .unwrap_or_else(|| guess_interpreter(&url, notes));
 
-    // Locate the downloader stage and the URL it fetches.
-    let mut downloader = None;
-    let mut url_text = None;
-    let mut extra_urls: Vec<String> = Vec::new();
-
-    for stage in &stages {
-        if stage.is_empty() {
-            continue;
-        }
-        let prog = program_name(&stage[0].text);
-        let is_dl = DOWNLOADERS.contains(&prog.as_str());
-        for t in stage {
-            let lower = t.text.to_ascii_lowercase();
-            if is_dl
-                && matches!(
-                    lower.as_str(),
-                    "-k" | "--insecure" | "--no-check-certificate" | "-skipcertificatecheck"
-                )
-            {
-                notes.push(Note::danger(
-                    "one-liner disables TLS certificate verification, so any network attacker can replace the script",
-                ));
-            }
-            if is_url_like(&t.text) {
-                if url_text.is_none() {
-                    url_text = Some(t.text.clone());
-                    downloader = Some(prog.clone());
-                } else {
-                    extra_urls.push(t.text.clone());
-                }
-            } else if let Some(found) = find_url_in(&t.text) {
-                // URL hiding inside `$(curl ...)` or a quoted argument.
-                if url_text.is_none() {
-                    url_text = Some(found);
-                    downloader = find_url_in(&t.text)
-                        .and(Some(prog.clone()))
-                        .or(Some(prog.clone()));
-                } else {
-                    extra_urls.push(found);
-                }
-            }
-        }
-    }
-
-    // Fall back to a raw scan of the whole command (covers `bash <(curl URL)`
-    // and other shapes our stage walk does not model).
-    if url_text.is_none() {
-        url_text = find_url_in(command);
-    }
-
-    let url_text = url_text.context(
-        "no http(s) URL found in the command. Pass the script URL directly with --url if the \
-         one-liner uses a shape bsi does not recognise.",
-    )?;
-
-    if !extra_urls.is_empty() {
-        notes.push(Note::warn(format!(
-            "command references {} additional URL(s); only the first is fetched: {}",
-            extra_urls.len(),
-            extra_urls.join(", ")
-        )));
-    }
-
-    let url = Url::parse(&url_text).with_context(|| format!("invalid URL: {url_text}"))?;
-
-    // Determine the interpreter: the last stage that names a shell, or the
-    // first token when the command is `sh -c "$(curl ...)"`.
-    let mut interpreter = None;
-    let mut elevated = false;
-    let mut script_args = Vec::new();
-
-    for stage in stages.iter().rev() {
-        if stage.is_empty() {
-            continue;
-        }
-        let mut idx = 0;
-        if program_name(&stage[idx].text) == "sudo" || program_name(&stage[idx].text) == "doas" {
-            elevated = true;
-            idx += 1;
-            // Skip sudo's own flags.
-            while idx < stage.len() && stage[idx].text.starts_with('-') {
-                idx += 1;
-            }
-        }
-        let Some(first) = stage.get(idx) else {
-            continue;
-        };
-        if let Some(i) = Interpreter::from_program(&first.text) {
-            interpreter = Some(i);
-            // `bash -s -- --arg1 --arg2` passes the trailing args to the script.
-            if let Some(sep) = stage.iter().position(|t| t.text == "--") {
-                script_args = stage[sep + 1..].iter().map(|t| t.text.clone()).collect();
-            }
-            break;
-        }
-        if elevated {
-            // `sudo` was there but the next word was not an interpreter we
-            // know; keep looking but do not lose the elevation signal.
-            elevated = false;
-        }
-    }
-
-    let interpreter = interpreter.unwrap_or_else(|| {
-        // Guess from the URL when the pipe target is unrecognised, e.g. a bare
-        // `iwr URL | iex` where `iex` was already matched, or a direct --url.
-        let path = url.path().to_ascii_lowercase();
-        let guessed = if path.ends_with(".ps1") {
-            Interpreter::PowerShell
-        } else if path.ends_with(".py") {
-            Interpreter::Python
-        } else if path.ends_with(".bash") {
-            Interpreter::Bash
-        } else {
-            Interpreter::Sh
-        };
-        notes.push(Note::info(format!(
-            "no interpreter found in the command; assuming `{}` from the URL",
-            guessed.program()
-        )));
-        guessed
-    });
-
-    if elevated {
+    if target.elevated {
         notes.push(Note::danger(
             "the one-liner pipes the downloaded script straight into `sudo` — it would run as root before you ever read it",
         ));
@@ -528,11 +358,186 @@ fn parse_inner(command: &str, raw: &str, notes: &mut Vec<Note>, depth: usize) ->
         url,
         downloader,
         interpreter,
-        script_args,
-        elevated,
+        script_args: target.script_args,
+        elevated: target.elevated,
         notes: std::mem::take(notes),
         raw: raw.to_string(),
     })
+}
+
+/// If the command is a PowerShell host wrapping an inline command, return that
+/// inner command. The host flags are noted on the way, because
+/// `-ExecutionPolicy Bypass` is itself part of what makes these one-liners bad.
+fn unwrap_powershell(tokens: &[Token], notes: &mut Vec<Note>) -> Result<Option<String>> {
+    let host = program_name(&tokens[0].text);
+    if !matches!(host.as_str(), "powershell" | "pwsh" | "cmd") {
+        return Ok(None);
+    }
+    let mut i = 1;
+    while let Some(flag) = tokens.get(i) {
+        let value = tokens.get(i + 1).map(|t| t.text.as_str());
+        match flag.text.to_ascii_lowercase().as_str() {
+            "-c" | "-command" | "/c" => return Ok(value.map(str::to_string)),
+            "-e" | "-enc" | "-encodedcommand" => bail!(
+                "the command uses -EncodedCommand (base64). Decode it yourself before trusting it; \
+                 bsi will not silently execute obfuscated command lines."
+            ),
+            "-ep" | "-executionpolicy" => {
+                notes.push(Note::danger(format!(
+                    "one-liner sets PowerShell -ExecutionPolicy {}, disabling the OS's own script-signing check",
+                    value.unwrap_or_default()
+                )));
+                i += 2;
+            }
+            "-w" | "-windowstyle" => {
+                if value.is_some_and(|v| v.eq_ignore_ascii_case("hidden")) {
+                    notes.push(Note::danger(
+                        "one-liner runs with -WindowStyle Hidden, concealing the process from the user",
+                    ));
+                }
+                i += 2;
+            }
+            _ => i += 1,
+        }
+    }
+    Ok(None)
+}
+
+/// Find the URL being fetched and the program that fetches it.
+fn find_download(
+    stages: &[Vec<Token>],
+    command: &str,
+    notes: &mut Vec<Note>,
+) -> Result<(Url, Option<String>)> {
+    let mut found: Vec<(String, String)> = Vec::new();
+    for stage in stages.iter().filter(|s| !s.is_empty()) {
+        let program = program_name(&stage[0].text);
+        let is_downloader = DOWNLOADERS.contains(&program.as_str());
+        for token in stage {
+            if is_downloader && disables_tls(&token.text) {
+                notes.push(Note::danger(
+                    "one-liner disables TLS certificate verification, so any network attacker can replace the script",
+                ));
+            }
+            if let Some(url) = token_url(&token.text) {
+                found.push((url, program.clone()));
+            }
+        }
+    }
+
+    let mut found = found.into_iter();
+    let (url_text, downloader) = match found.next() {
+        Some((url, program)) => (url, Some(program)),
+        // Fall back to a raw scan of the whole command, for shapes the stage
+        // walk does not model.
+        None => (find_url_in(command).context(
+            "no http(s) URL found in the command. Pass the script URL directly with --url if the \
+             one-liner uses a shape bsi does not recognise.",
+        )?, None),
+    };
+
+    let extra_urls: Vec<String> = found.map(|(url, _)| url).collect();
+    if !extra_urls.is_empty() {
+        notes.push(Note::warn(format!(
+            "command references {} additional URL(s); only the first is fetched: {}",
+            extra_urls.len(),
+            extra_urls.join(", ")
+        )));
+    }
+
+    let url = Url::parse(&url_text).with_context(|| format!("invalid URL: {url_text}"))?;
+    Ok((url, downloader))
+}
+
+fn disables_tls(flag: &str) -> bool {
+    matches!(
+        flag.to_ascii_lowercase().as_str(),
+        "-k" | "--insecure" | "--no-check-certificate" | "-skipcertificatecheck"
+    )
+}
+
+/// The URL a token is, or the one hiding inside it, as in `$(curl ...)`.
+fn token_url(token: &str) -> Option<String> {
+    if is_url_like(token) {
+        return Some(token.to_string());
+    }
+    find_url_in(token)
+}
+
+/// What the downloaded script is handed to.
+struct Target {
+    interpreter: Option<Interpreter>,
+    script_args: Vec<String>,
+    elevated: bool,
+}
+
+/// Find the last stage that names an interpreter. For `sh -c "$(curl ...)"`
+/// that is the only stage.
+fn find_target(stages: &[Vec<Token>]) -> Target {
+    let mut elevated = false;
+    for stage in stages.iter().rev() {
+        let (has_sudo, program) = skip_sudo(stage);
+        elevated |= has_sudo;
+        let Some(program) = program else {
+            continue;
+        };
+        if let Some(interpreter) = Interpreter::from_program(&program.text) {
+            return Target {
+                interpreter: Some(interpreter),
+                script_args: script_args(stage),
+                elevated,
+            };
+        }
+        // `sudo` ran something other than an interpreter, so it does not
+        // elevate the script.
+        elevated = false;
+    }
+    Target {
+        interpreter: None,
+        script_args: Vec::new(),
+        elevated,
+    }
+}
+
+/// Whether a stage starts with sudo, and the program it really runs.
+fn skip_sudo(stage: &[Token]) -> (bool, Option<&Token>) {
+    let Some(first) = stage.first() else {
+        return (false, None);
+    };
+    if !matches!(program_name(&first.text).as_str(), "sudo" | "doas") {
+        return (false, Some(first));
+    }
+    let program = stage[1..].iter().find(|t| !t.text.starts_with('-'));
+    (true, program)
+}
+
+/// `bash -s -- --arg1 --arg2` passes the trailing arguments to the script.
+fn script_args(stage: &[Token]) -> Vec<String> {
+    stage
+        .iter()
+        .skip_while(|t| t.text != "--")
+        .skip(1)
+        .map(|t| t.text.clone())
+        .collect()
+}
+
+/// Guess from the URL when the pipe target is unrecognised.
+fn guess_interpreter(url: &Url, notes: &mut Vec<Note>) -> Interpreter {
+    let path = url.path().to_ascii_lowercase();
+    let guessed = if path.ends_with(".ps1") {
+        Interpreter::PowerShell
+    } else if path.ends_with(".py") {
+        Interpreter::Python
+    } else if path.ends_with(".bash") {
+        Interpreter::Bash
+    } else {
+        Interpreter::Sh
+    };
+    notes.push(Note::info(format!(
+        "no interpreter found in the command; assuming `{}` from the URL",
+        guessed.program()
+    )));
+    guessed
 }
 
 /// Build a recipe directly from a URL, bypassing one-liner parsing.
