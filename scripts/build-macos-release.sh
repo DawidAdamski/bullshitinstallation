@@ -31,7 +31,8 @@ export MACOSX_DEPLOYMENT_TARGET=11.0
 
 cargo build --release --locked --target "$target"
 binary="target/$target/release/bsi"
-if strings -a "$binary" | grep -qF "$HOME"; then
+# Not `strings | grep -q`: with pipefail an early match can count as a failure.
+if grep -qaF "$HOME" "$binary"; then
   echo "error: the binary contains $HOME" >&2
   exit 1
 fi
