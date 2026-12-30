@@ -8,6 +8,8 @@
 //! checkpoints back and then runs the same script.
 
 mod assess;
+#[cfg(test)]
+mod evals;
 mod exec;
 mod fetch;
 mod parse;

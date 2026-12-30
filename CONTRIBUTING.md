@@ -24,6 +24,9 @@ On an Apple Silicon Mac, `scripts/check-macos.sh` tests and builds both macOS
 targets locally, the Intel one under Rosetta. Use it when GitHub has no macOS
 runner free.
 
+`cargo test` also runs the evals, which compare the verdicts on known attacks with
+a recorded baseline. If your change moves one, see [`evals/README.md`](evals/README.md).
+
 ## Code layout
 
 | Path | What's in it |
@@ -39,6 +42,7 @@ runner free.
 | `src/review.rs` | The prompt |
 | `src/exec.rs` | Running the approved file |
 | `src/trust.rs` | Pinning and the trust store |
+| `src/evals/` | Detection and false-alarm evals, test builds only |
 
 ## Adding a rule
 
