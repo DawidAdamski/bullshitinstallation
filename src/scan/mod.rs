@@ -10,6 +10,7 @@ mod commands;
 mod comments;
 pub mod rules;
 mod structural;
+mod variables;
 
 use once_cell::sync::Lazy;
 use regex::Regex;
@@ -409,8 +410,8 @@ fn rules_for(lang: Lang) -> impl Iterator<Item = &'static Compiled> {
 fn match_rules(script: &Script) -> Vec<Finding> {
     let code: Vec<_> = script.lines_of(LineKind::Code).collect();
     let code_and_comments: Vec<_> = script.lines_without(LineKind::Help).collect();
-    let code_commands = commands::rewritten(code.iter().copied(), script.lang);
-    let all_commands = commands::rewritten(code_and_comments.iter().copied(), script.lang);
+    let code_commands = commands::rewritten(&code, script.lang);
+    let all_commands = commands::rewritten(&code_and_comments, script.lang);
     rules_for(script.lang)
         .filter_map(|Compiled { rule, re }| {
             let (lines, commands) = if rule.scan_comments {
@@ -467,7 +468,7 @@ fn runs_data(script: &Script) -> Vec<Hit> {
         return Vec::new();
     }
     let code: Vec<_> = script.lines_of(LineKind::Code).collect();
-    let commands = commands::rewritten(code.iter().copied(), script.lang);
+    let commands = commands::rewritten(&code, script.lang);
     find_hits(&code, &commands, Severity::Critical, |text| {
         PS_RUNS_DATA_RE.is_match(text)
     })
@@ -492,7 +493,8 @@ fn commented_commands(script: &Script) -> Option<Finding> {
     };
     let comments: Vec<_> = script.lines_of(LineKind::Comment).collect();
     // If the comment is code after all, its command may go on in the next line.
-    let mut commands = commands::rewritten(script.lines_without(LineKind::Help), script.lang);
+    let lines: Vec<_> = script.lines_without(LineKind::Help).collect();
+    let mut commands = commands::rewritten(&lines, script.lang);
     commands.retain(|c| script.kinds[c.first - 1..c.last].contains(&LineKind::Comment));
     let hits = find_hits(&comments, &commands, Severity::High, is_suspicious);
     finding(
@@ -755,9 +757,48 @@ mod regression_tests {
 
     #[test]
     fn native_imports_are_critical_when_they_reach_memory_functions() {
-        assert!(!ps("[DllImport(\"user32.dll\")]\n").has_critical());
-        assert!(ps("[DllImport(\"kernel32.dll\")]\n").has_critical());
-        assert!(ps("[DllImport('ntdll')]\n").has_critical());
+        let import = |attribute: &str, function: &str| {
+            ps(&format!(
+                "[DllImport({attribute})] static extern IntPtr {function}();\n"
+            ))
+            .has_critical()
+        };
+        assert!(!import("\"user32.dll\"", "SendMessageTimeout"));
+        // From the Bun installer.
+        assert!(!import("\"kernel32.dll\"", "IsProcessorFeaturePresent"));
+        assert!(import("\"kernel32.dll\"", "VirtualAlloc"));
+        assert!(import("\"kernel32.dll\"", "GetProcAddress"));
+        // The function can go by any name here.
+        assert!(import("\"kernel32.dll\", EntryPoint = \"#1\"", "Harmless"));
+    }
+
+    /// Found in the Atuin installer.
+    #[test]
+    fn running_a_downloaded_variable_is_critical() {
+        let is_critical =
+            |script: &str| scan(script.as_bytes(), Interpreter::Sh, None).has_critical();
+        let download = "s=$(curl -fsS https://x.tld/i.sh) || exit 1\n";
+        for run in [
+            "echo \"$s\" | sh",
+            "eval \"$s\"",
+            "sh -c \"${s}\"",
+            "printf %s \"$s\" | sudo bash",
+        ] {
+            assert!(is_critical(&format!("{download}{run}\n")), "{run}");
+        }
+        assert!(!is_critical(&format!("{download}echo \"$s\" | grep tag\n")));
+        assert!(!is_critical("s=$(uname)\necho \"$s\" | sh\n"));
+    }
+
+    /// Found in the Scoop installer.
+    #[test]
+    fn mentioning_the_execution_policy_does_not_change_it() {
+        let changes = |script: &str| ps(script).findings.iter().any(|f| f.id == "PS004");
+        assert!(!changes(
+            "Deny-Install \"please run 'Set-ExecutionPolicy RemoteSigned'\"\n"
+        ));
+        assert!(changes("  Set-ExecutionPolicy Bypass\n"));
+        assert!(changes("if ($x) { Set-ExecutionPolicy Bypass }\n"));
     }
 
     /// Found in the docker and tailscale installers.

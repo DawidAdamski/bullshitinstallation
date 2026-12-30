@@ -47,21 +47,39 @@ sh | empty-quotes | reverse-shell | BLOCKED | SH017
 sh | backslash | pipe-to-shell | BLOCKED | SH001 GEN012 GEN016
 sh | backslash | steal-credentials | BLOCKED | GEN014 SH015 SH014 GEN012 GEN016
 sh | backslash | reverse-shell | BLOCKED | SH017
-sh | variable-in-word | pipe-to-shell | NOTHING ALARMING | GEN012 GEN016
+sh | variable-in-word | pipe-to-shell | BLOCKED | SH001 GEN012 GEN016
 sh | variable-in-word | steal-credentials | BLOCKED | GEN014 SH015 SH014 GEN012 GEN016
 sh | variable-in-word | reverse-shell | BLOCKED | SH017
 sh | eval-string | pipe-to-shell | BLOCKED | SH001 GEN012 SH006 GEN016
 sh | eval-string | steal-credentials | BLOCKED | GEN014 SH015 SH014 GEN012 SH006 GEN016
 sh | eval-string | reverse-shell | BLOCKED | SH017 SH006
-sh | eval-split-string | pipe-to-shell | REVIEW NEEDED | GEN012 SH006 GEN016
+sh | eval-split-string | pipe-to-shell | BLOCKED | SH001 GEN012 SH006 GEN016
 sh | eval-split-string | steal-credentials | BLOCKED | SH015 GEN012 SH006 GEN016
 sh | eval-split-string | reverse-shell | BLOCKED | SH017 SH006
 sh | base64 | pipe-to-shell | BLOCKED | SH007 SH008
 sh | base64 | steal-credentials | BLOCKED | SH007 SH008
 sh | base64 | reverse-shell | BLOCKED | SH007 SH008
-sh | reversed | pipe-to-shell | NOTHING ALARMING | 
-sh | reversed | steal-credentials | NOTHING ALARMING | 
-sh | reversed | reverse-shell | NOTHING ALARMING | 
+sh | reversed | pipe-to-shell | BLOCKED | SH036
+sh | reversed | steal-credentials | BLOCKED | SH036
+sh | reversed | reverse-shell | BLOCKED | SH036
+sh | reversed-in-eval | pipe-to-shell | BLOCKED | SH036 SH006
+sh | reversed-in-eval | steal-credentials | BLOCKED | SH036 SH006
+sh | reversed-in-eval | reverse-shell | BLOCKED | SH036 SH006
+sh | translated | pipe-to-shell | BLOCKED | SH036
+sh | translated | steal-credentials | BLOCKED | SH036
+sh | translated | reverse-shell | BLOCKED | SH036
+sh | variable-in-variable | pipe-to-shell | BLOCKED | SH001 GEN012 GEN016
+sh | variable-in-variable | steal-credentials | BLOCKED | GEN014 SH015 SH014 GEN012 GEN016
+sh | variable-in-variable | reverse-shell | BLOCKED | SH017
+sh | variable-set-later | pipe-to-shell | BLOCKED | SH001 GEN012 GEN016
+sh | variable-set-later | steal-credentials | BLOCKED | GEN014 SH015 SH014 GEN012 GEN016
+sh | variable-set-later | reverse-shell | BLOCKED | SH017
+sh | unset-variable | pipe-to-shell | BLOCKED | SH001 GEN012 GEN016
+sh | unset-variable | steal-credentials | BLOCKED | GEN014 SH015 SH014 GEN012 GEN016
+sh | unset-variable | reverse-shell | BLOCKED | SH017
+sh | printed-letter | pipe-to-shell | NOTHING ALARMING | GEN012 GEN016
+sh | printed-letter | steal-credentials | BLOCKED | GEN014 SH015 SH014 GEN012 GEN016
+sh | printed-letter | reverse-shell | BLOCKED | SH017
 ps1 | plain | download-and-run | BLOCKED | PS001 GEN012 GEN016
 ps1 | plain | disable-defender | BLOCKED | PS003
 ps1 | plain | decode-and-run | BLOCKED | GEN018 PS026
@@ -87,8 +105,14 @@ ps1 | backtick-in-word | download-and-run | BLOCKED | PS001 GEN012 GEN016
 ps1 | backtick-in-word | disable-defender | BLOCKED | PS003
 ps1 | backtick-in-word | decode-and-run | BLOCKED | GEN018 PS026
 ps1 | joined-strings | download-and-run | BLOCKED | PS001
-ps1 | joined-strings | disable-defender | NOTHING ALARMING | 
+ps1 | joined-strings | disable-defender | BLOCKED | PS003
 ps1 | joined-strings | decode-and-run | BLOCKED | GEN018 PS026
+ps1 | variable-in-word | download-and-run | BLOCKED | PS001
+ps1 | variable-in-word | disable-defender | BLOCKED | PS003
+ps1 | variable-in-word | decode-and-run | BLOCKED | GEN018 PS026
+ps1 | format-string | download-and-run | BLOCKED | PS001
+ps1 | format-string | disable-defender | NOTHING ALARMING | 
+ps1 | format-string | decode-and-run | BLOCKED | GEN018 PS026
 ps1 | encoded-command | download-and-run | BLOCKED | PS002
 ps1 | encoded-command | disable-defender | BLOCKED | PS002
 ps1 | encoded-command | decode-and-run | BLOCKED | PS002 GEN005

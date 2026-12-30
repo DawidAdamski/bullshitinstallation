@@ -13,6 +13,8 @@
 //!   iwr -useb URL | iex
 
 use anyhow::{Context, Result, bail};
+use once_cell::sync::Lazy;
+use regex::Regex;
 use url::Url;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -272,6 +274,13 @@ fn find_url_in(text: &str) -> Option<String> {
     Some(url.to_string())
 }
 
+static BARE_ADDRESS_RE: Lazy<Regex> = Lazy::new(|| {
+    Regex::new(
+        r#"(?i)\b(?:curl|wget|irm|iwr|invoke-restmethod|invoke-webrequest)\s+(?:-\S+\s+)*["']?((?:[a-z0-9-]+\.)+[a-z]{2,}(?::\d+)?(?:/[^\s"'`|;()<>]*)?)"#,
+    )
+    .unwrap()
+});
+
 const DOWNLOADERS: &[&str] = &[
     "curl",
     "wget",
@@ -424,7 +433,7 @@ fn find_download(
         Some((url, program)) => (url, Some(program)),
         // Fall back to a raw scan of the whole command, for shapes the stage
         // walk does not model.
-        None => (find_url_in(command).context(
+        None => (find_url_in(command).or_else(|| find_bare_address(command, notes)).context(
             "no http(s) URL found in the command. Pass the script URL directly with --url if the \
              one-liner uses a shape bsi does not recognise.",
         )?, None),
@@ -448,6 +457,16 @@ fn disables_tls(flag: &str) -> bool {
         flag.to_ascii_lowercase().as_str(),
         "-k" | "--insecure" | "--no-check-certificate" | "-skipcertificatecheck"
     )
+}
+
+/// An address without `https://`, as in `irm bun.sh/install.ps1 | iex`. Every
+/// downloader starts with plain HTTP then, so that is what this returns.
+fn find_bare_address(command: &str, notes: &mut Vec<Note>) -> Option<String> {
+    let address = BARE_ADDRESS_RE.captures(command)?.get(1)?.as_str();
+    notes.push(Note::warn(format!(
+        "the address `{address}` does not say https://, so the download starts unencrypted"
+    )));
+    Some(format!("http://{address}"))
 }
 
 /// The URL a token is, or the one hiding inside it, as in `$(curl ...)`.
@@ -602,6 +621,27 @@ mod tests {
         assert_eq!(r.url.as_str(), "https://herdr.dev/install.ps1");
         assert_eq!(r.interpreter, Interpreter::PowerShell);
         assert!(r.notes.iter().any(|n| n.text.contains("ExecutionPolicy")));
+    }
+
+    /// Both are the official commands, from the Bun and WinUtil websites.
+    #[test]
+    fn address_without_a_scheme_is_plain_http() {
+        for (command, url) in [
+            (
+                r#"powershell -c "irm bun.sh/install.ps1|iex""#,
+                "http://bun.sh/install.ps1",
+            ),
+            ("irm christitus.com/win | iex", "http://christitus.com/win"),
+            ("curl -fsSL get.example.com | sh", "http://get.example.com/"),
+        ] {
+            let r = p(command);
+            assert_eq!(r.url.as_str(), url);
+            assert!(
+                r.notes
+                    .iter()
+                    .any(|n| n.text.contains("does not say https://"))
+            );
+        }
     }
 
     #[test]

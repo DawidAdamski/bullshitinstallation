@@ -1,0 +1,43 @@
+name: Report an install command
+description: A command bsi should have warned about, or an honest one it blocks
+title: "Install command: "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Do not run a suspicious command to report it.** `bsi audit '<command>'` reads the script without running it.
+        This issue is public, so remove tokens, user names and internal hosts.
+  - type: dropdown
+    id: kind
+    attributes:
+      label: What is wrong?
+      options:
+        - bsi did not warn about it, or not enough
+        - bsi blocks it, but it is honest
+        - It is bullshit and belongs in the collection
+    validations:
+      required: true
+  - type: textarea
+    id: command
+    attributes:
+      label: The command
+      description: As it was published. If it is malicious, write the address as hxxps://example[.]com.
+      render: text
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: Why?
+      description: What does the script do that it should not, or why is it fine?
+    validations:
+      required: true
+  - type: input
+    id: seen
+    attributes:
+      label: Where did you see it?
+  - type: textarea
+    id: output
+    attributes:
+      label: Output of bsi audit
+      render: text

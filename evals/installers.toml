@@ -11,6 +11,16 @@ url = "https://raw.githubusercontent.com/Homebrew/install/d17e74230425aaad45f4c5
 sha256 = "1a3e980f037257256f665a6dd3a67091d6f760e62459ea73c1bbd2e454c6530b"
 
 [[installer]]
+name = "bun.ps1"
+url = "https://raw.githubusercontent.com/oven-sh/bun/9749a871ac9f4fec0bc51eea60116890314e5e37/src/runtime/cli/install.ps1"
+sha256 = "11195a540a5e7ce6c6992e044b8c0dde17dbb254448098a24d21dd878c796daa"
+
+[[installer]]
+name = "bun.sh"
+url = "https://raw.githubusercontent.com/oven-sh/bun/9749a871ac9f4fec0bc51eea60116890314e5e37/src/runtime/cli/install.sh"
+sha256 = "04882bf41679d49d9af108657a1e5515bf04fdf2940d12c0d0b1e5d79dc53be8"
+
+[[installer]]
 name = "deno.ps1"
 url = "https://raw.githubusercontent.com/denoland/deno_install/41d4676f8677ec16449b9e2303e7bd52ed81f03b/install.ps1"
 sha256 = "6e872db51f133afcd8cc315b303dab2d806a1429697b3070a52e57a5d77f8aac"
@@ -54,6 +64,11 @@ sha256 = "94d215931976192ca06ec6e6f75b1d262d1478740e9a6cacdae401f1d93be50c"
 name = "helm.sh"
 url = "https://raw.githubusercontent.com/helm/helm/bc0114c70841e2a05c95e53e20358fb761dbfb2e/scripts/get-helm-3"
 sha256 = "08edc9569a7115a22fdc4ec164a653d072440ad14a8dbe51ca9b321c903c59a9"
+
+[[installer]]
+name = "hermes.sh"
+url = "https://raw.githubusercontent.com/NousResearch/hermes-agent/a725997be99b880c339b3386ac502d5e78049922/scripts/install.sh"
+sha256 = "80750f93ed5cf7a78ebebb58626dae41cc443f75d63feceb2f0051d10d15873e"
 
 [[installer]]
 name = "k3s.sh"
@@ -124,6 +139,11 @@ sha256 = "e00df553be558995b994758bc8995956554a16937f456dc6615b0cc411bfec7a"
 name = "volta.sh"
 url = "https://raw.githubusercontent.com/volta-cli/volta/de3dff1323501b5d84bf3ddd09ec8b6b484b36cf/dev/unix/volta-install.sh"
 sha256 = "fbdc4b8cb33fb6d19e5f07b22423265943d34e7e5c3d5a1efcecc9621854f9cb"
+
+[[installer]]
+name = "winutil.ps1"
+url = "https://github.com/ChrisTitusTech/winutil/releases/download/26.12.13/winutil.ps1"
+sha256 = "3c79bce5c8ab8ee69594ca407173b8b402bba5f732ea354b11407a3fbde7e538"
 
 [[installer]]
 name = "zoxide.sh"
