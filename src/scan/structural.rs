@@ -81,6 +81,22 @@ pub(super) fn check_combinations(rule_findings: &[Finding]) -> Vec<Finding> {
     .collect()
 }
 
+/// Decoded data only hides code if something runs it, and those two steps are
+/// rarely on the same line.
+pub(super) fn decoded_code(rule_findings: &[Finding], runs_text: Vec<Hit>) -> Option<Finding> {
+    if !has_any(rule_findings, &["PS026"]) {
+        return None;
+    }
+    finding(
+        "GEN018",
+        Severity::Critical,
+        Category::Obfuscation,
+        "Decodes data and can run it as code",
+        "The script decodes base64 and also has a way to execute text or write it to a program file. Together that is how a hidden payload is started. Decode the data before approving.",
+        runs_text,
+    )
+}
+
 // -------------------------------------------------------------------- text
 
 /// Something is being smuggled, or the server sent us a binary. Either way

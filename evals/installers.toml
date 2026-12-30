@@ -1,0 +1,131 @@
+# Honest installers for the false-alarm eval. URLs are pinned to a commit.
+
+[[installer]]
+name = "atuin.sh"
+url = "https://raw.githubusercontent.com/atuinsh/atuin/881030e26d3c6fc63a8568cefd82505a1c2c01f9/install.sh"
+sha256 = "6c4aba2c831734a8a3c9a924c1199cae05520bf0b359d5e996666a9e9f0e44bf"
+
+[[installer]]
+name = "brew.sh"
+url = "https://raw.githubusercontent.com/Homebrew/install/d17e74230425aaad45f4c5da9c7d563744cb9b80/install.sh"
+sha256 = "1a3e980f037257256f665a6dd3a67091d6f760e62459ea73c1bbd2e454c6530b"
+
+[[installer]]
+name = "deno.ps1"
+url = "https://raw.githubusercontent.com/denoland/deno_install/41d4676f8677ec16449b9e2303e7bd52ed81f03b/install.ps1"
+sha256 = "6e872db51f133afcd8cc315b303dab2d806a1429697b3070a52e57a5d77f8aac"
+
+[[installer]]
+name = "deno.sh"
+url = "https://raw.githubusercontent.com/denoland/deno_install/41d4676f8677ec16449b9e2303e7bd52ed81f03b/install.sh"
+sha256 = "9c1a4a0ab8ec6c7e81ec7e4d82465693dc197e65632fec646d703a096b981778"
+
+[[installer]]
+name = "docker.sh"
+url = "https://raw.githubusercontent.com/docker/docker-install/6937af6a110f3e5935f3116242eb079505cd56f0/install.sh"
+sha256 = "77f623a9f23857ebc45a50e37696fc406e3a60bda4ef17399444f792ecf8895d"
+
+[[installer]]
+name = "dotnet.ps1"
+url = "https://raw.githubusercontent.com/dotnet/install-scripts/4a37a9f9d1a061fc389d6515100336db4e51710e/src/dotnet-install.ps1"
+sha256 = "3bb07bc8025211836c1e4f9d3f6a044e55b1fb6eec518a6c78851d04e210442b"
+
+[[installer]]
+name = "dotnet.sh"
+url = "https://raw.githubusercontent.com/dotnet/install-scripts/5147e32300a8e908f5d737c8cff63a76b4b63531/src/dotnet-install.sh"
+sha256 = "082f7685e156738a1b2e2ed8381a621870d4ce8e8c59278034556f05c186eb2e"
+
+[[installer]]
+name = "fnm.sh"
+url = "https://raw.githubusercontent.com/Schniz/fnm/bfb186034978b1ddaf87501eb1633bdc42a5c0a6/.ci/install.sh"
+sha256 = "8431644b1c205ad25d4b09cfe10e0688944d1d2cd542f38d7b3b10e954db8ad9"
+
+[[installer]]
+name = "get-pip.py"
+url = "https://raw.githubusercontent.com/pypa/get-pip/9edf34e63c97ae4e17aa160eee12e31269daa4b4/public/get-pip.py"
+sha256 = "5e94c07a6edd97b0253953e677990add4f01a9ae5a56ee3ff00fbfa17156985f"
+
+[[installer]]
+name = "golangci-lint.sh"
+url = "https://raw.githubusercontent.com/golangci/golangci-lint/1cd2912152d043ff1bf2133c4d6d82f025d8166c/install.sh"
+sha256 = "94d215931976192ca06ec6e6f75b1d262d1478740e9a6cacdae401f1d93be50c"
+
+[[installer]]
+name = "helm.sh"
+url = "https://raw.githubusercontent.com/helm/helm/bc0114c70841e2a05c95e53e20358fb761dbfb2e/scripts/get-helm-3"
+sha256 = "08edc9569a7115a22fdc4ec164a653d072440ad14a8dbe51ca9b321c903c59a9"
+
+[[installer]]
+name = "k3s.sh"
+url = "https://raw.githubusercontent.com/k3s-io/k3s/9c065849737a9fb87e82cb63b242531f35c644aa/install.sh"
+sha256 = "458e9226b72420fb539266cb4bed47f1c8f2d0332ce17da5aff4811ba4bd6985"
+
+[[installer]]
+name = "nvm.sh"
+url = "https://raw.githubusercontent.com/nvm-sh/nvm/c9f98263ae6a9a4355d25c2bc82ee44e6aac10c3/install.sh"
+sha256 = "5542fb0c5a2357a661911f7e46675878502df6d6288d296e5b9b1675c6d55f7a"
+
+[[installer]]
+name = "oh-my-zsh.sh"
+url = "https://raw.githubusercontent.com/ohmyzsh/ohmyzsh/f5d571c66d43c47e4e3b47df2fcd0b07c20f0c5a/tools/install.sh"
+sha256 = "3f9f1b6269deddc51cdcab2a689f54821e6e62c24401f970de4bfafad328b2ef"
+
+[[installer]]
+name = "ollama.sh"
+url = "https://raw.githubusercontent.com/ollama/ollama/2b95a20bcbcc7c872174c82fca71490b140d8415/scripts/install.sh"
+sha256 = "7ff5d54b5291233de8b689500e1b4507b489abf5878f349211bbe2e0210f4ca7"
+
+[[installer]]
+name = "pnpm.ps1"
+url = "https://raw.githubusercontent.com/pnpm/get.pnpm.io/7c26e549143daf5cf072a38c428170ad8eccaf2d/install.ps1"
+sha256 = "4b5a79cbdbbef5e6e8f7306e8c23e0a50e8aaff61a243337c0bca8e7637ce49e"
+
+[[installer]]
+name = "pnpm.sh"
+url = "https://raw.githubusercontent.com/pnpm/get.pnpm.io/03bd13d9583430df07092e0d7090dbfb43150a02/install.sh"
+sha256 = "853da9b9fadf7304e1dfa00a2d642f6311581c4a577fa7885e599c27efd18625"
+
+[[installer]]
+name = "poetry.py"
+url = "https://raw.githubusercontent.com/python-poetry/install.python-poetry.org/de1ef28b5fe8d5b6dd1353827d06c14f796fd230/install-poetry.py"
+sha256 = "75745ca71373a7b22fa150953543f03d826a52f8e4bc4350328a33bddd668026"
+
+[[installer]]
+name = "pyenv.sh"
+url = "https://raw.githubusercontent.com/pyenv/pyenv-installer/bdd89156f0e591558ca901c5984387dd993157f9/bin/pyenv-installer"
+sha256 = "2bf587665219d2ed3e262fc2c3d9e6843b48f64435bc489d936f03e68b5f610d"
+
+[[installer]]
+name = "rustup.sh"
+url = "https://raw.githubusercontent.com/rust-lang/rustup/f2763b72b6b3442112a13f78fa9da6141ebfa5ee/rustup-init.sh"
+sha256 = "b29d1c46eb82164b68c9ee7aea8a2d4fa4d4f648a13721eefa8c77327aac2f27"
+
+[[installer]]
+name = "scoop.ps1"
+url = "https://raw.githubusercontent.com/ScoopInstaller/Install/e983215f03f87e63e341337fe106fb5fc9c35bd1/install.ps1"
+sha256 = "4d2e09ddc6deba5268dc8125f5234c16327cc3f39b104172e91fe3838ac9c639"
+
+[[installer]]
+name = "starship.sh"
+url = "https://raw.githubusercontent.com/starship/starship/402e9cac5789d7ca98f630ba8d3009f6f0859db3/install/install.sh"
+sha256 = "52c64f14a558034ebeb1907ea9364e802b32474576fd3e68265f73bc33cc8fbb"
+
+[[installer]]
+name = "tailscale.sh"
+url = "https://raw.githubusercontent.com/tailscale/tailscale/6384c5362f1e90bed038436d28f586fb14d2954b/scripts/installer.sh"
+sha256 = "361bef21cb4bd5d6a5d09d00863231dec9da07a0d17a8cd9f39bc55e62628558"
+
+[[installer]]
+name = "trivy.sh"
+url = "https://raw.githubusercontent.com/aquasecurity/trivy/75c4dc0f45c5d7ffd05ae26df1e0c666787bdf2a/contrib/install.sh"
+sha256 = "e00df553be558995b994758bc8995956554a16937f456dc6615b0cc411bfec7a"
+
+[[installer]]
+name = "volta.sh"
+url = "https://raw.githubusercontent.com/volta-cli/volta/de3dff1323501b5d84bf3ddd09ec8b6b484b36cf/dev/unix/volta-install.sh"
+sha256 = "fbdc4b8cb33fb6d19e5f07b22423265943d34e7e5c3d5a1efcecc9621854f9cb"
+
+[[installer]]
+name = "zoxide.sh"
+url = "https://raw.githubusercontent.com/ajeetdsouza/zoxide/ce469159012efac2c4e005c6023e7f730ba65047/install.sh"
+sha256 = "0c25aed6cce9d56ee0596c9a5df8cbe99ffd0f7a7054de0262234dd268b61404"
