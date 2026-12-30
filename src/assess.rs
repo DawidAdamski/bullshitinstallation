@@ -128,230 +128,25 @@ pub fn assess(input: AssessInput<'_>) -> Assessment {
         trust,
         ignore_pin,
     } = input;
-
-    let mut extra: Vec<Finding> = Vec::new();
-
-    // ------------------------------------------------------ how it was invoked
-    for note in &recipe.notes {
-        let sev = match note.severity {
-            NoteLevel::Danger => Severity::High,
-            NoteLevel::Warn => Severity::Medium,
-            NoteLevel::Info => Severity::Info,
-        };
-        // The note itself is the headline — a generic title here would make
-        // several distinct problems look like one repeated row.
-        let title = {
-            let mut c = note.text.chars();
-            match c.next() {
-                Some(f) => f.to_uppercase().collect::<String>() + c.as_str(),
-                None => continue,
-            }
-        };
-        extra.push(finding(
-            "INV001",
-            sev,
-            Category::Invocation,
-            &title,
-            "This comes from the command you pasted, not from the script it downloads.",
-            &recipe.raw,
-        ));
-    }
-    if recipe.elevated {
-        extra.push(finding(
-            "INV002",
-            Severity::High,
-            Category::Privilege,
-            "The one-liner runs the whole script as root",
-            "Every line below executes with administrative rights, including any part that turns out to be malicious. Prefer installers that ask for sudo only where they need it.",
-            &recipe.raw,
-        ));
-    }
-
-    // ------------------------------------------------------------- transport
-    match &fetched.consistency {
-        Consistency::Cloaked {
-            curl_sha256,
-            browser_sha256,
-            browser_len,
-        } => {
-            extra.push(finding(
-                "NET001",
-                Severity::Critical,
-                Category::Transport,
-                "The server returns a different script to curl than to a browser",
-                "This is user-agent cloaking. The version a reviewer inspects in a browser is not the version that gets executed, which is the whole point of the technique. Do not run this.",
-                &format!(
-                    "curl sees {}… ({} bytes); a browser sees {}… ({browser_len} bytes)",
-                    &curl_sha256[..12.min(curl_sha256.len())],
-                    fetched.bytes.len(),
-                    &browser_sha256[..12.min(browser_sha256.len())],
-                ),
-            ));
-        }
-        Consistency::Nondeterministic { second_sha256 } => {
-            extra.push(finding(
-                "NET002",
-                Severity::High,
-                Category::Integrity,
-                "The URL returns different content on each request",
-                "Two identical requests produced two different scripts. That may just be a timestamp, but it also means no checksum can ever pin this URL — including the one you are about to approve.",
-                &format!(
-                    "first {}…, second {}…",
-                    &fetched.sha256[..12.min(fetched.sha256.len())],
-                    &second_sha256[..12.min(second_sha256.len())]
-                ),
-            ));
-        }
-        Consistency::Skipped => {}
-        Consistency::Stable => {}
-    }
-
-    // Redirects that cross to another party.
-    let start_host = recipe.url.host_str().unwrap_or("").to_string();
-    let final_host = url::Url::parse(&fetched.meta.final_url)
-        .ok()
-        .and_then(|u| u.host_str().map(|h| h.to_string()))
-        .unwrap_or_default();
-    if !final_host.is_empty() && final_host != start_host {
-        extra.push(finding(
-            "NET003",
-            Severity::Medium,
-            Category::Transport,
-            "The download was redirected to a different host",
-            "You chose to trust the first host; the content actually comes from the second one.",
-            &format!("{start_host} → {final_host}"),
-        ));
-    }
-
-    // A script served as HTML or with no type at all is worth a look; the
-    // structural scan catches actual HTML bodies, this catches the header.
-    match fetched.meta.content_type.as_deref() {
-        Some(ct) if ct.contains("html") => {
-            extra.push(finding(
-                "NET004",
-                Severity::High,
-                Category::Integrity,
-                "Server labelled the response as HTML",
-                "The Content-Type says this is a web page, not a script. Check that the URL is right before running it.",
-                ct,
-            ));
-        }
-        None => {
-            extra.push(finding(
-                "NET005",
-                Severity::Low,
-                Category::Integrity,
-                "Server sent no Content-Type",
-                "Minor, but it means nothing on the wire asserts what this file is meant to be.",
-                "no Content-Type header",
-            ));
-        }
-        _ => {}
-    }
-
-    // ------------------------------------------------------------- integrity
     let sha = fetched.sha256.clone();
     let expected_matched = expected_sha.as_ref().map(|e| e.eq_ignore_ascii_case(&sha));
-    if let (Some(exp), Some(false)) = (&expected_sha, expected_matched) {
-        extra.push(finding(
-            "INT001",
-            Severity::Critical,
-            Category::Integrity,
-            "Checksum does not match the digest you supplied",
-            "The file served right now is not the file you verified. Either the publisher changed it without telling you, or you are not talking to the publisher.",
-            &format!(
-                "expected {}… but the server is serving {}… (full digests in the integrity block above)",
-                &exp[..16.min(exp.len())],
-                &sha[..16.min(sha.len())]
-            ),
-        ));
-    }
-    if let Some(true) = expected_matched {
-        extra.push(finding(
-            "INT002",
-            Severity::Info,
-            Category::Integrity,
-            "Checksum matches the digest you supplied",
-            "The bytes are exactly what you expected.",
-            &sha,
-        ));
-    }
-
-    // -------------------------------------------------------------- pinning
     let pin = if ignore_pin {
         PinState::Unpinned
     } else {
-        match trust.lookup(recipe.url.as_str()) {
-            None => PinState::FirstUse,
-            Some(e) if e.sha256.eq_ignore_ascii_case(&sha) => PinState::Match {
-                approvals: e.approvals,
-                last_approved: e.last_approved.clone(),
-            },
-            Some(e) => PinState::Changed {
-                previous_sha256: e.sha256.clone(),
-                last_approved: e.last_approved.clone(),
-                diffable: e
-                    .script_file
-                    .as_deref()
-                    .map(|f| crate::trust::read_stored(f).is_some())
-                    .unwrap_or(false),
-            },
-        }
+        pin_state(trust, recipe.url.as_str(), &sha)
     };
 
-    match &pin {
-        PinState::FirstUse => extra.push(finding(
-            "INT003",
-            Severity::Info,
-            Category::Integrity,
-            "First time bsi has seen this URL",
-            "There is nothing to compare against yet. Approving it records this digest, so any future change to the same URL will be flagged and shown as a diff.",
-            &sha,
-        )),
-        PinState::Match { approvals, last_approved } => extra.push(finding(
-            "INT004",
-            Severity::Info,
-            Category::Integrity,
-            "Byte-for-byte identical to the version you approved before",
-            "Nothing at this URL has changed since your last review.",
-            &format!("approved {approvals}×, most recently {last_approved}"),
-        )),
-        PinState::Changed { previous_sha256, last_approved, .. } => extra.push(finding(
-            "INT005",
-            Severity::Critical,
-            Category::Integrity,
-            "The script at this URL has changed since you approved it",
-            "Same URL, different contents. This is exactly what a compromised release pipeline looks like, and also what a routine version bump looks like — so read the diff before deciding which one it is.",
-            &format!(
-                "was {}… when you approved it on {last_approved}\nnow {}…",
-                &previous_sha256[..12.min(previous_sha256.len())],
-                &sha[..12.min(sha.len())]
-            ),
-        )),
-        PinState::Unpinned => {}
-    }
-
-    scan.findings.extend(extra);
+    scan.findings.extend(invocation_findings(recipe));
+    scan.findings.extend(consistency_finding(fetched));
+    scan.findings.extend(redirect_finding(recipe, fetched));
+    scan.findings
+        .extend(content_type_finding(fetched.meta.content_type.as_deref()));
+    scan.findings
+        .extend(expected_sha.as_deref().map(|e| digest_finding(e, &sha)));
+    scan.findings.extend(pin_finding(&pin, &sha));
     scan.findings
         .sort_by(|a, b| b.severity.cmp(&a.severity).then(a.id.cmp(&b.id)));
     scan.score = scan.findings.iter().map(|f| f.severity.weight()).sum();
-
-    // The verdict is driven by severity counts rather than the raw score.
-    // Real installers legitimately do half a dozen medium-severity things —
-    // adding to PATH, cleaning temp dirs, fetching a release binary — and a
-    // score that turns those into a red banner would train users to click past
-    // it, which is the failure mode this whole tool exists to prevent.
-    let high = scan.count(Severity::High);
-    let medium = scan.count(Severity::Medium);
-    let verdict = if scan.has_critical() {
-        Verdict::Blocked
-    } else if high >= 3 || (high >= 1 && recipe.elevated) {
-        Verdict::Dangerous
-    } else if high >= 1 || medium >= 2 {
-        Verdict::Caution
-    } else {
-        Verdict::Routine
-    };
 
     Assessment {
         url: recipe.url.to_string(),
@@ -363,9 +158,247 @@ pub fn assess(input: AssessInput<'_>) -> Assessment {
             expected_matched,
             pin,
         },
+        verdict: grade(&scan, recipe.elevated),
         scan,
-        verdict,
     }
+}
+
+/// The verdict is driven by severity counts rather than the raw score.
+/// Real installers legitimately do half a dozen medium-severity things —
+/// adding to PATH, cleaning temp dirs, fetching a release binary — and a
+/// score that turns those into a red banner would train users to click past
+/// it, which is the failure mode this whole tool exists to prevent.
+fn grade(scan: &ScanReport, elevated: bool) -> Verdict {
+    let high = scan.count(Severity::High);
+    let medium = scan.count(Severity::Medium);
+    if scan.has_critical() {
+        Verdict::Blocked
+    } else if high >= 3 || (high >= 1 && elevated) {
+        Verdict::Dangerous
+    } else if high >= 1 || medium >= 2 {
+        Verdict::Caution
+    } else {
+        Verdict::Routine
+    }
+}
+
+/// Problems with the command that was pasted, before anything is downloaded.
+fn invocation_findings(recipe: &Recipe) -> Vec<Finding> {
+    let mut findings: Vec<Finding> = recipe
+        .notes
+        .iter()
+        .filter(|note| !note.text.is_empty())
+        .map(|note| {
+            finding(
+                "INV001",
+                note_severity(note.severity),
+                Category::Invocation,
+                // The note itself is the headline — a generic title here would
+                // make several distinct problems look like one repeated row.
+                &capitalize(&note.text),
+                "This comes from the command you pasted, not from the script it downloads.",
+                &recipe.raw,
+            )
+        })
+        .collect();
+    if recipe.elevated {
+        findings.push(finding(
+            "INV002",
+            Severity::High,
+            Category::Privilege,
+            "The one-liner runs the whole script as root",
+            "Every line below executes with administrative rights, including any part that turns out to be malicious. Prefer installers that ask for sudo only where they need it.",
+            &recipe.raw,
+        ));
+    }
+    findings
+}
+
+fn note_severity(level: NoteLevel) -> Severity {
+    match level {
+        NoteLevel::Danger => Severity::High,
+        NoteLevel::Warn => Severity::Medium,
+        NoteLevel::Info => Severity::Info,
+    }
+}
+
+fn capitalize(text: &str) -> String {
+    let mut chars = text.chars();
+    match chars.next() {
+        Some(first) => first.to_uppercase().collect::<String>() + chars.as_str(),
+        None => String::new(),
+    }
+}
+
+/// Did repeated fetches of the same URL agree with each other?
+fn consistency_finding(fetched: &Fetched) -> Option<Finding> {
+    match &fetched.consistency {
+        Consistency::Skipped | Consistency::Stable => None,
+        Consistency::Cloaked {
+            curl_sha256,
+            browser_sha256,
+            browser_len,
+        } => Some(finding(
+            "NET001",
+            Severity::Critical,
+            Category::Transport,
+            "The server returns a different script to curl than to a browser",
+            "This is user-agent cloaking. The version a reviewer inspects in a browser is not the version that gets executed, which is the whole point of the technique. Do not run this.",
+            &format!(
+                "curl sees {}… ({} bytes); a browser sees {}… ({browser_len} bytes)",
+                shorten(curl_sha256, 12),
+                fetched.bytes.len(),
+                shorten(browser_sha256, 12),
+            ),
+        )),
+        Consistency::Nondeterministic { second_sha256 } => Some(finding(
+            "NET002",
+            Severity::High,
+            Category::Integrity,
+            "The URL returns different content on each request",
+            "Two identical requests produced two different scripts. That may just be a timestamp, but it also means no checksum can ever pin this URL — including the one you are about to approve.",
+            &format!(
+                "first {}…, second {}…",
+                shorten(&fetched.sha256, 12),
+                shorten(second_sha256, 12)
+            ),
+        )),
+    }
+}
+
+/// Redirects that cross to another party.
+fn redirect_finding(recipe: &Recipe, fetched: &Fetched) -> Option<Finding> {
+    let start_host = recipe.url.host_str().unwrap_or("");
+    let final_url = url::Url::parse(&fetched.meta.final_url).ok()?;
+    let final_host = final_url.host_str()?;
+    if final_host.is_empty() || final_host == start_host {
+        return None;
+    }
+    Some(finding(
+        "NET003",
+        Severity::Medium,
+        Category::Transport,
+        "The download was redirected to a different host",
+        "You chose to trust the first host; the content actually comes from the second one.",
+        &format!("{start_host} → {final_host}"),
+    ))
+}
+
+/// A script served as HTML or with no type at all is worth a look; the
+/// structural scan catches actual HTML bodies, this catches the header.
+fn content_type_finding(content_type: Option<&str>) -> Option<Finding> {
+    match content_type {
+        Some(ct) if ct.contains("html") => Some(finding(
+            "NET004",
+            Severity::High,
+            Category::Integrity,
+            "Server labelled the response as HTML",
+            "The Content-Type says this is a web page, not a script. Check that the URL is right before running it.",
+            ct,
+        )),
+        Some(_) => None,
+        None => Some(finding(
+            "NET005",
+            Severity::Low,
+            Category::Integrity,
+            "Server sent no Content-Type",
+            "Minor, but it means nothing on the wire asserts what this file is meant to be.",
+            "no Content-Type header",
+        )),
+    }
+}
+
+/// Compare the download with the digest the user supplied.
+fn digest_finding(expected: &str, sha: &str) -> Finding {
+    if expected.eq_ignore_ascii_case(sha) {
+        return finding(
+            "INT002",
+            Severity::Info,
+            Category::Integrity,
+            "Checksum matches the digest you supplied",
+            "The bytes are exactly what you expected.",
+            sha,
+        );
+    }
+    finding(
+        "INT001",
+        Severity::Critical,
+        Category::Integrity,
+        "Checksum does not match the digest you supplied",
+        "The file served right now is not the file you verified. Either the publisher changed it without telling you, or you are not talking to the publisher.",
+        &format!(
+            "expected {}… but the server is serving {}… (full digests in the integrity block above)",
+            shorten(expected, 16),
+            shorten(sha, 16)
+        ),
+    )
+}
+
+/// Compare the download with what was approved for this URL before.
+fn pin_state(trust: &TrustStore, url: &str, sha: &str) -> PinState {
+    let Some(entry) = trust.lookup(url) else {
+        return PinState::FirstUse;
+    };
+    if entry.sha256.eq_ignore_ascii_case(sha) {
+        return PinState::Match {
+            approvals: entry.approvals,
+            last_approved: entry.last_approved.clone(),
+        };
+    }
+    PinState::Changed {
+        previous_sha256: entry.sha256.clone(),
+        last_approved: entry.last_approved.clone(),
+        diffable: entry
+            .script_file
+            .as_deref()
+            .is_some_and(|f| crate::trust::read_stored(f).is_some()),
+    }
+}
+
+fn pin_finding(pin: &PinState, sha: &str) -> Option<Finding> {
+    match pin {
+        PinState::Unpinned => None,
+        PinState::FirstUse => Some(finding(
+            "INT003",
+            Severity::Info,
+            Category::Integrity,
+            "First time bsi has seen this URL",
+            "There is nothing to compare against yet. Approving it records this digest, so any future change to the same URL will be flagged and shown as a diff.",
+            sha,
+        )),
+        PinState::Match {
+            approvals,
+            last_approved,
+        } => Some(finding(
+            "INT004",
+            Severity::Info,
+            Category::Integrity,
+            "Byte-for-byte identical to the version you approved before",
+            "Nothing at this URL has changed since your last review.",
+            &format!("approved {approvals}×, most recently {last_approved}"),
+        )),
+        PinState::Changed {
+            previous_sha256,
+            last_approved,
+            ..
+        } => Some(finding(
+            "INT005",
+            Severity::Critical,
+            Category::Integrity,
+            "The script at this URL has changed since you approved it",
+            "Same URL, different contents. This is exactly what a compromised release pipeline looks like, and also what a routine version bump looks like — so read the diff before deciding which one it is.",
+            &format!(
+                "was {}… when you approved it on {last_approved}\nnow {}…",
+                shorten(previous_sha256, 12),
+                shorten(sha, 12)
+            ),
+        )),
+    }
+}
+
+/// The first `len` characters of a hex digest, or all of it if shorter.
+fn shorten(digest: &str, len: usize) -> &str {
+    &digest[..len.min(digest.len())]
 }
 
 #[cfg(test)]
