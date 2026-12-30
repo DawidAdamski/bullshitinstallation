@@ -17,7 +17,11 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, macos-latest, windows-latest]
+        # No macos-latest, on purpose. GitHub rarely has a free macOS runner for
+        # us: the job waits 15 minutes, is cancelled, and pull requests never
+        # turn green. Run scripts/check-macos.sh on a Mac instead. It tests both
+        # ARM and Intel in about a minute, and is required before a release.
+        os: [ubuntu-latest, windows-latest]
     steps:
       - uses: actions/checkout@v7
       - uses: dtolnay/rust-toolchain@stable
