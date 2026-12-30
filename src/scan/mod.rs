@@ -337,7 +337,10 @@ impl<'a> Script<'a> {
 fn is_comment(line: &str, lang: Lang) -> bool {
     let t = line.trim_start();
     match lang {
-        Lang::PowerShell => t.starts_with('#') && !t.starts_with("#Requires"),
+        // `#>` may close a block comment, with code after it on the same line.
+        Lang::PowerShell => {
+            t.starts_with('#') && !t.starts_with("#Requires") && !t.starts_with("#>")
+        }
         _ => t.starts_with('#') && !t.starts_with("#!"),
     }
 }
@@ -381,7 +384,7 @@ fn find_shebang(script: &Script) -> Option<String> {
 
 /// Run every pattern rule for the script's language.
 fn match_rules(script: &Script) -> Vec<Finding> {
-    let lines = lines_outside_block_comments(script);
+    let lines = lines_outside_help_header(script);
     COMPILED
         .iter()
         .filter(|c| c.rule.lang.matches(script.lang))
@@ -407,21 +410,36 @@ fn match_rules(script: &Script) -> Vec<Finding> {
         .collect()
 }
 
-/// Drop PowerShell `<# ... #>` blocks. Other languages have no equivalent.
-fn lines_outside_block_comments<'a>(script: &Script<'a>) -> Vec<(usize, &'a str)> {
+/// Drop the `<# ... #>` help blocks that open a PowerShell script.
+///
+/// Later blocks are scanned like code. Once code has started, telling a real
+/// comment from `<#` inside a string takes a full PowerShell parser, and a
+/// wrong guess would hide everything after it from the rules. Flagging an
+/// example in a comment is the cheaper mistake.
+fn lines_outside_help_header<'a>(script: &Script<'a>) -> Vec<(usize, &'a str)> {
     if script.lang != Lang::PowerShell {
         return script.numbered_lines().collect();
     }
+    let mut in_header = true;
     let mut in_block = false;
-    script
-        .numbered_lines()
-        .filter(|(_, line)| {
-            in_block |= line.contains("<#");
-            let skip = in_block;
-            in_block &= !line.contains("#>");
-            !skip
-        })
-        .collect()
+    let mut kept = Vec::new();
+    for (number, line) in script.numbered_lines() {
+        let mut rest = line;
+        if in_header {
+            in_block |= line.trim_start().starts_with("<#");
+            if in_block {
+                let Some((_, after)) = line.split_once("#>") else {
+                    continue;
+                };
+                in_block = false;
+                rest = after;
+            }
+            let rest = rest.trim_start();
+            in_header = rest.is_empty() || rest.starts_with('#');
+        }
+        kept.push((number, rest));
+    }
+    kept
 }
 
 /// Every distinct URL the script mentions outside comments.
@@ -592,6 +610,34 @@ mod regression_tests {
     fn powershell_block_comments_are_skipped() {
         let r = ps("<#\nAdd-MpPreference -ExclusionPath C:\\x\n#>\nWrite-Host hi\n");
         assert!(!r.findings.iter().any(|f| f.id == "PS003"));
+    }
+
+    /// None of these prefixes comments out the line that follows, so none of
+    /// them may hide it from the rules.
+    #[test]
+    fn block_comment_lookalikes_hide_nothing() {
+        let prefixes = [
+            "# <#\n",
+            "Write-Host '<#'\n",
+            "$x = @'\n<#\n'@\n",
+            "$x = 1 <#\nhelp\n#>; ",
+            "<#\nhelp\n#> ",
+            "<# help #> ",
+        ];
+        for prefix in prefixes {
+            let r = ps(&format!(
+                "{prefix}Set-MpPreference -DisableRealtimeMonitoring $true\n"
+            ));
+            assert!(r.findings.iter().any(|f| f.id == "PS003"), "{prefix:?}");
+        }
+    }
+
+    #[test]
+    fn help_header_after_line_comments_is_skipped() {
+        let r = ps(
+            "#Requires -Version 5\n# Copyright\n\n<#\n.EXAMPLE\niex (irm https://x.tld)\n#>\nWrite-Host hi\n",
+        );
+        assert!(!r.findings.iter().any(|f| f.id == "PS001"));
     }
 
     #[test]
