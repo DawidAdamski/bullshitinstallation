@@ -1,0 +1,88 @@
+@font-face { font-family: "Shoulders"; src: url("fonts/big-shoulders-stencil-latin-800-normal.woff2") format("woff2"); font-weight: 800; font-display: swap; }
+@font-face { font-family: "Atkinson"; src: url("fonts/atkinson-hyperlegible-next-latin-wght-normal.woff2") format("woff2"); font-weight: 200 800; font-display: swap; }
+@font-face { font-family: "Atkinson Mono"; src: url("fonts/atkinson-hyperlegible-mono-latin-wght-normal.woff2") format("woff2"); font-weight: 200 800; font-display: swap; }
+
+:root {
+  --paint: #14566b;
+  --paint-shade: #0f4557;
+  --ink: #12262e;
+  --floor: #edf1f2;
+  --sheet: #ffffff;
+  --rule: #b9c7cc;
+  --strap: #f5bd1f;
+  --link: #0d5570;
+  --measure: 42rem;
+}
+
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--floor); color: var(--ink); font: 400 1.125rem/1.6 "Atkinson", system-ui, sans-serif; }
+a { color: var(--link); text-underline-offset: .18em; }
+:focus-visible { outline: 3px solid var(--strap); outline-offset: 3px; }
+.skip { position: absolute; left: -99rem; }
+.skip:focus { left: 1rem; top: 1rem; background: var(--sheet); padding: .5rem 1rem; z-index: 1; }
+
+.bar { background: var(--ink); }
+.bar nav { max-width: 72rem; margin: auto; padding: .4rem 1.5rem; display: flex; flex-wrap: wrap; gap: 0 1.75rem; }
+.bar a { color: #fff; text-decoration: none; padding: .45rem 0; border-bottom: 3px solid transparent; }
+.bar a:hover, .bar a[aria-current] { border-color: var(--strap); }
+
+/* The side of a shipping container: paint over corrugated steel. */
+.container { background: repeating-linear-gradient(90deg, var(--paint) 0 34px, #1b6379 34px 38px, var(--paint-shade) 38px 58px, #0b3a49 58px 62px); border-bottom: 14px solid #0b3a49; }
+.hull { max-width: 72rem; margin: auto; padding: clamp(2.5rem, 7vw, 6rem) 1.5rem; display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(17rem, 1fr); gap: 3rem; align-items: end; }
+.stencil h1 { margin: 0; color: #fff; font: 800 clamp(4.2rem, 14vw, 11rem)/.84 "Shoulders", Impact, sans-serif; letter-spacing: -.005em; text-wrap: balance; }
+.stencil p { margin: 3rem 0 0; max-width: 28rem; color: #fff; font-size: 1.35rem; line-height: 1.4; }
+.stencil strong { font-weight: 500; }
+
+.label { margin: 0; background: var(--sheet); display: grid; grid-template-columns: 1fr 1fr; border: 2px solid var(--ink); transform: rotate(-1.6deg); }
+.label div { padding: .6rem .9rem .75rem; border-top: 2px solid var(--ink); }
+.label div:nth-child(odd) { border-left: 2px solid var(--ink); }
+.label .wide { grid-column: 1 / -1; border: 0; background: var(--strap); }
+.label dt { font-size: .85rem; }
+.label dd { margin: 0; font-weight: 700; line-height: 1.3; }
+.label code { font-weight: 700; background: none; padding: 0; }
+
+main { max-width: calc(var(--measure) + 3rem); margin: 0 auto; padding: 3rem 1.5rem 4rem; }
+main h1 { font: 800 clamp(2.8rem, 8vw, 4.75rem)/.95 "Shoulders", Impact, sans-serif; margin: 0 0 2rem; text-wrap: balance; }
+main h2 { font-size: 1.65rem; line-height: 1.2; margin: 3rem 0 1rem; text-wrap: balance; }
+main li { margin: .4rem 0; }
+/* What an entry is about: command, script, verdict. */
+main > h1 + ul { list-style: none; margin: 0 0 2rem; padding: 1rem 1.2rem; background: var(--sheet); border: 2px solid var(--ink); }
+/* "Line 162:" belongs to the quote below it. */
+p:has(+ div.highlighter-rouge) { margin-bottom: .4rem; }
+p + div.highlighter-rouge pre { margin-top: 0; }
+main p, main li { overflow-wrap: break-word; }
+main.manifest { max-width: 60rem; }
+main.manifest > p, main.manifest > ul { max-width: var(--measure); }
+
+/* The eight points are numbered lines of cargo: people refer to them by number. */
+.manifest > ol { list-style: none; counter-reset: line; margin: 1.5rem 0; padding: 0; background: var(--sheet); border: 2px solid var(--ink); }
+.manifest > ol > li { counter-increment: line; margin: 0; padding: 1.1rem 1.4rem 1.1rem 5rem; position: relative; }
+.manifest > ol > li + li { border-top: 1px solid var(--rule); }
+.manifest > ol > li::before { content: counter(line); position: absolute; left: 1.4rem; top: .95rem; font: 800 2.6rem/1 "Shoulders", Impact, sans-serif; color: var(--paint); }
+.manifest > ol strong { display: block; font-size: 1.2rem; line-height: 1.35; }
+
+code { font: 400 .92em "Atkinson Mono", ui-monospace, monospace; background: #dde5e8; padding: .08em .3em; }
+pre { background: var(--ink); color: #f1f6f7; padding: 1rem 1.2rem; overflow-x: auto; font-size: .95rem; line-height: 1.55; }
+pre code { background: none; padding: 0; color: inherit; }
+
+table { width: 100%; border-collapse: collapse; background: var(--sheet); border: 2px solid var(--ink); }
+th, td { text-align: left; vertical-align: top; padding: .75rem 1rem; }
+td { border-top: 1px solid var(--rule); }
+td:first-child { font-weight: 700; }
+
+footer { border-top: 1px solid var(--rule); }
+footer p { max-width: 72rem; margin: auto; padding: 1.5rem; font-size: 1rem; }
+
+@media (max-width: 52rem) {
+  .hull { grid-template-columns: 1fr; gap: 2.5rem; }
+  .label { max-width: 26rem; }
+}
+@media (max-width: 36rem) {
+  .manifest > ol > li { padding-left: 3.9rem; padding-right: 1rem; }
+  .manifest > ol > li::before { left: 1rem; }
+  thead { display: none; }
+  tr { display: block; padding: .7rem 0; }
+  tr + tr { border-top: 1px solid var(--rule); }
+  td { display: block; border: 0; padding: .1rem 1rem; }
+}

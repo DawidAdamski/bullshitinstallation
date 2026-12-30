@@ -1,0 +1,30 @@
+# The website: https://dawidadamski.github.io/bullshitinstallation/
+# GitHub Pages builds it from the Markdown files in this repository. There is no
+# second copy of the text, so edit MANIFESTO.md or record/ and the site follows.
+title: Ship it properly
+description: A manifesto for install commands, and a record of what real installers do.
+url: https://dawidadamski.github.io
+baseurl: /bullshitinstallation
+repository: DawidAdamski/bullshitinstallation
+
+readme_index:
+  enabled: false
+relative_links:
+  enabled: true
+titles_from_headings:
+  enabled: true
+optional_front_matter:
+  remove_originals: true
+
+# GitHub Pages skips these names unless they are listed.
+include: [README.md, CONTRIBUTING.md, record/README.md, evals/README.md, evals/bullshit/README.md]
+
+defaults:
+  - scope: { path: "" }
+    values: { layout: default }
+  - scope: { path: MANIFESTO.md }
+    values: { permalink: / }
+  - scope: { path: record/README.md }
+    values: { permalink: /record/ }
+
+exclude: [src, scripts, target, Cargo.toml, Cargo.lock, LICENSE-MIT, LICENSE-APACHE, evals/*.txt, evals/*.toml, evals/bullshit/real, evals/bullshit/made-up, packaging]

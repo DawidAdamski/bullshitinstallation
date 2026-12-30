@@ -12,7 +12,9 @@ Bun is fast. The Windows command is so fast that it leaves without its `https://
 **The Windows command starts without encryption.** The documentation recommends
 it, and the shell script contains the same line:
 
-```sh 8
+[Line 8](https://github.com/oven-sh/bun/blob/9749a871ac9f4fec0bc51eea60116890314e5e37/src/runtime/cli/install.sh#L8):
+
+```sh
     powershell -c "irm bun.sh/install.ps1|iex"
 ```
 
@@ -25,7 +27,9 @@ Eight characters are missing. They are `https://`.
 
 **It does not check what it downloads.**
 
-```sh 149
+[Line 149](https://github.com/oven-sh/bun/blob/9749a871ac9f4fec0bc51eea60116890314e5e37/src/runtime/cli/install.sh#L149):
+
+```sh
 curl --fail --location --progress-bar --output "$exe.zip" "$bun_uri" ||
     error "Failed to download bun from \"$bun_uri\""
 

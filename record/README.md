@@ -11,7 +11,7 @@ script does, why that is dangerous, and what the authors could do instead.
 | --- | --- | --- |
 | [WinUtil](winutil.md) | Starts over plain HTTP, then downloads itself again as administrator | `BLOCKED` |
 | [Ollama](ollama.md) | Publishes checksums, never looks at them, and may bring a kernel driver | `DANGEROUS` |
-| [Hermes Agent](hermes.md) | "No curl\|sh", says the script you run with `curl \| bash` | `DANGEROUS` |
+| [Hermes Agent](hermes.md) | "No curl\|sh", says the script you pipe into bash | `DANGEROUS` |
 | [Bun](bun.md) | Signs its checksums, then ignores them. No `https://` on Windows | `REVIEW NEEDED` |
 | [Homebrew](brew.md) | The one to copy from. Still a script from `HEAD` | `REVIEW NEEDED` |
 

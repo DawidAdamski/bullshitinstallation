@@ -1,10 +1,12 @@
-<div align="center">
+<div align="center" markdown="1">
 
 # bsi
 
 **Stop pasting `curl … | sh` into your terminal.**
 
 Download it, hash it, pin it, read it — *then* run it.
+
+[The manifesto](MANIFESTO.md) · [The Bullshit Record](record/README.md) · [Report an install command](evals/bullshit/README.md)
 
 [![CI](https://github.com/DawidAdamski/bullshitinstallation/actions/workflows/ci.yml/badge.svg)](https://github.com/DawidAdamski/bullshitinstallation/actions/workflows/ci.yml)
 [![License](https://img.shields.io/badge/license-MIT%20OR%20Apache--2.0-blue.svg)](#license)
@@ -47,8 +49,9 @@ bsi run 'curl -fsSL https://herdr.dev/install.sh | sh'
 We would like `bsi` to become useless. Software should come in packages, or with
 scripts that say what they do and check what they download.
 
-- **[Ship it properly](MANIFESTO.md)**: what we ask of everyone who publishes an
-  install command.
+- **[Ship it properly](MANIFESTO.md)**: the manifesto. Eight things we ask of
+  everyone who publishes an install command: ship a package first, check what you
+  download, say what you will change and ask.
 - **[The Bullshit Record](record/README.md)**: real installers, read line by line.
   What Ollama, Bun, WinUtil, Hermes Agent and Homebrew do, what is dangerous about
   it, and how to fix it.

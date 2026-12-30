@@ -16,7 +16,7 @@ We ask for software that is installed openly, in a way that can be checked.
    that command at the top of the page and the script below it.
 2. **Check what you download.** If the script fetches a program, verify a digest
    or a signature before you unpack it. If you already publish checksums, use them.
-3. **Write `https://`.** The whole word, in every command you publish.
+3. **Write `https://`.** In every command you publish, even when it works without.
 4. **Run what was read.** Do not download another script and run that one. Do not
    fetch yourself a second time to become administrator.
 5. **Point to a version.** `main`, `HEAD` and `latest` mean that nobody can say
@@ -35,8 +35,8 @@ None of this is new or hard. Most of it is already done by at least one project 
 - Look for the package before you copy the command.
 - If there is only a script, read it first. [`bsi`](README.md) downloads it, shows
   what it changes, and runs exactly the file you read.
-- Ask the project for a checksum, a signature or a package. Politely. Most
-  installers are bad because nobody ever asked.
+- Ask the project for a checksum, a signature or a package. Politely.
+  Often, nobody has asked before.
 
 ## The evidence
 

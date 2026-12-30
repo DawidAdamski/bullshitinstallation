@@ -12,7 +12,9 @@ module. Nobody asks you first.
 
 **It unpacks the internet as root.** This is the whole installation on Linux:
 
-```sh 154
+[Line 154](https://github.com/ollama/ollama/blob/2b95a20bcbcc7c872174c82fca71490b140d8415/scripts/install.sh#L154):
+
+```sh
         curl --fail --show-error --location --progress-bar \
             "${url_base}/${filename}.tar.zst${DOWNLOAD_PARAM}" | \
             zstd -d | $SUDO tar -xf - -C "${dest_dir}"
@@ -28,18 +30,24 @@ lock and leaving the key in it, with a label.
 
 **"Optional" means it does not ask.** Halfway through there is this comment:
 
-```sh 201
+[Line 201](https://github.com/ollama/ollama/blob/2b95a20bcbcc7c872174c82fca71490b140d8415/scripts/install.sh#L201):
+
+```sh
 # Everything from this point onwards is optional.
 ```
 
 Lovely. How do you opt out? You do not. If the script finds an NVIDIA card but no
 driver, it goes on to do this:
 
-```sh 387
+[Line 387](https://github.com/ollama/ollama/blob/2b95a20bcbcc7c872174c82fca71490b140d8415/scripts/install.sh#L387):
+
+```sh
     DEBIAN_FRONTEND=noninteractive $SUDO_E apt-get -y install cuda-drivers -q
 ```
 
-```sh 442
+[Line 442](https://github.com/ollama/ollama/blob/2b95a20bcbcc7c872174c82fca71490b140d8415/scripts/install.sh#L442):
+
+```sh
     $SUDO modprobe nvidia
 ```
 
@@ -48,7 +56,9 @@ with this". A graphics driver is exactly what the user wants to be bothered with
 
 **It throws away the old one before it has the new one.** On a Mac:
 
-```sh 76
+[Line 76](https://github.com/ollama/ollama/blob/2b95a20bcbcc7c872174c82fca71490b140d8415/scripts/install.sh#L76):
+
+```sh
         rm -rf "/Applications/Ollama.app"
 ```
 

@@ -13,7 +13,9 @@ to run it without looking.
 
 **It knows.** This is the comment above the function that downloads `uv`:
 
-```sh 431
+[Line 431](https://github.com/NousResearch/hermes-agent/blob/a725997be99b880c339b3386ac502d5e78049922/scripts/install.sh#L431):
+
+```sh
 # sha256-verified, so the byte authority is pm/lock.json - no astral-latest,
 # no curl|sh.
 ```
@@ -29,7 +31,9 @@ does. The installation page does not give a digest for it.
 get Chromium and `cua-driver`, which lets the agent use your computer. You can say
 no, with an option:
 
-```sh 70
+[Line 70](https://github.com/NousResearch/hermes-agent/blob/a725997be99b880c339b3386ac502d5e78049922/scripts/install.sh#L70):
+
+```sh
         --skip-browser|--no-playwright|-SkipBrowser) SKIP_BROWSER=true; shift ;;
         --skip-computer-use|-SkipComputerUse) SKIP_COMPUTER_USE=true; shift ;;
 ```
@@ -58,7 +62,9 @@ would you like?".
 A lot of it. The digest of `uv` is written into the script, and a wrong one stops
 the installation:
 
-```sh 481
+[Line 481](https://github.com/NousResearch/hermes-agent/blob/a725997be99b880c339b3386ac502d5e78049922/scripts/install.sh#L481):
+
+```sh
         if [ "$_digest" != "$UV_PIN_SHA256" ]; then
             rm -rf "$_tmp"
             fail "uv download digest mismatch from $_fetched_from (expected $UV_PIN_SHA256, got $_digest)" download_digest_mismatch

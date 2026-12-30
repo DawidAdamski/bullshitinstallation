@@ -13,7 +13,9 @@ the command and left out the manners.
 **It tells you, and then it waits.** It lists the directories it will create or
 change and says whether it will install Apple's developer tools. Then:
 
-```sh 842
+[Line 842](https://github.com/Homebrew/install/blob/d17e74230425aaad45f4c5da9c7d563744cb9b80/install.sh#L842):
+
+```sh
 if [[ -z "${NONINTERACTIVE-}" ]]
 then
   ring_bell
@@ -27,14 +29,18 @@ It even rings a bell. That is what asking looks like.
 **It gives root back.** When it is done, it cancels the `sudo` permission it asked
 for:
 
-```sh 338
+[Line 338](https://github.com/Homebrew/install/blob/d17e74230425aaad45f4c5da9c7d563744cb9b80/install.sh#L338):
+
+```sh
       trap '/usr/bin/sudo -k' EXIT
 ```
 
 **It refuses to run as root.** Outside of containers and CI, only single steps get
 more rights:
 
-```sh 460
+[Line 460](https://github.com/Homebrew/install/blob/d17e74230425aaad45f4c5da9c7d563744cb9b80/install.sh#L460):
+
+```sh
   abort "Don't run this as root!"
 ```
 

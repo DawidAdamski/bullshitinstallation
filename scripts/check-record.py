@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Check every quote in record/ against the script it is taken from.
 
-A quote is a code block that opens with a language and a line number: ```sh 162.
-In record/NAME.md that is line 162 of the installer NAME.sh in
+A quote is a code block after a line that says "Line 162:", where "Line 162" may
+link to the source. In record/NAME.md, a quote marked sh is from NAME.sh in
 evals/installers.toml, which scripts/fetch-eval-installers.py downloads.
 """
 
@@ -12,7 +12,10 @@ import tomllib
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-QUOTE = re.compile(r"^```(\w+) (\d+)\n(.*?)^```$", re.MULTILINE | re.DOTALL)
+QUOTE = re.compile(
+    r"^\[?Line (\d+)(?:\]\(\S+#L\1\))?:\n\n```(\w+)\n(.*?)^```$",
+    re.MULTILINE | re.DOTALL,
+)
 
 
 def script_lines(installer: dict[str, str]) -> list[str]:
@@ -31,7 +34,7 @@ def check(entry: Path, installers: dict[str, dict[str, str]]) -> list[str]:
     text = entry.read_text(encoding="utf-8")
     quotes = QUOTE.findall(text)
     errors = [] if quotes else [f"{entry.name}: quotes nothing"]
-    for language, number, quote in quotes:
+    for number, language, quote in quotes:
         installer = installers.get(f"{entry.stem}.{language}")
         if installer is None:
             errors.append(f"{entry.name}: no {entry.stem}.{language} in the evals")

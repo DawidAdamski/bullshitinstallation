@@ -21,7 +21,9 @@ GitHub has the `https://`. The website needs it too.
 administrator, the script helps. It starts a new window with full rights, and this
 is what runs there when the script came from the web:
 
-```ps1 172
+Line 172:
+
+```ps1
     `$remoteScript = [ScriptBlock]::Create((Invoke-RestMethod 'https://github.com/ChrisTitusTech/winutil/releases/latest/download/winutil.ps1'))
     & `$remoteScript @invokeParameters
 ```
@@ -33,11 +35,15 @@ ran another.
 **One of its features pipes another script.** The option that installs a
 PowerShell profile does this:
 
-```ps1 3498
+Line 3498:
+
+```ps1
     $setupUrl = "https://github.com/ChrisTitusTech/powershell-profile/raw/main/setup.ps1"
 ```
 
-```ps1 3501
+Line 3501:
+
+```ps1
     $output = & $pwshPath -NoProfile -NonInteractive -Command "`$ErrorActionPreference = 'Stop'; irm '$setupUrl' | iex" 2>&1
 ```
 
@@ -63,7 +69,9 @@ script has no Authenticode signature, and the command checks nothing.
 The authors clearly know how. When WinUtil updates PowerShell, it checks both the
 digest and Microsoft's signature, and stops if either is wrong:
 
-```ps1 2458
+Line 2458:
+
+```ps1
                 if ($hash -ne $asset.digest.Replace("sha256:", "").ToLowerInvariant()) {
                     throw "PowerShell MSI SHA256 verification failed"
                 }

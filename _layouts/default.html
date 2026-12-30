@@ -1,0 +1,60 @@
+{%- assign home = "/" | relative_url -%}
+{%- assign record = site.pages | where: "path", "record/README.md" | first -%}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% if page.url == "/" %}{{ site.title }}{% else %}{{ page.title }} | {{ site.title }}{% endif %}</title>
+  <meta name="description" content="{{ site.description }}">
+  <meta property="og:title" content="{% if page.url == "/" %}{{ site.title }}{% else %}{{ page.title }}{% endif %}">
+  <meta property="og:description" content="{{ site.description }}">
+  <meta name="theme-color" content="#14566b">
+  <link rel="stylesheet" href="{{ "/assets/site.css" | relative_url }}">
+</head>
+<body>
+<a class="skip" href="#content">Skip to content</a>
+<header class="bar">
+  <nav aria-label="Main">
+    <a href="{{ home }}"{% if page.url == "/" %} aria-current="page"{% endif %}>Manifesto</a>
+    <a href="{{ "/record/" | relative_url }}"{% if page.url == "/record/" %} aria-current="page"{% endif %}>Record</a>
+    <a href="https://github.com/{{ site.repository }}">bsi on GitHub</a>
+  </nav>
+</header>
+{% if page.url == "/" %}
+{%- assign after_title = content | split: "</h1>" -%}
+{%- assign lead = after_title[1] | split: "</p>" | first -%}
+{%- assign rest = after_title[1] | remove_first: lead | remove_first: "</p>" -%}
+<div class="container">
+  <div class="hull">
+    <div class="stencil">
+      <h1>{{ page.title }}</h1>
+      {{ lead }}</p>
+    </div>
+    <dl class="label" aria-label="Shipping label of a typical install command">
+      <div class="wide"><dt>Shipment</dt><dd><code>curl -fsSL https://… | sh</code></dd></div>
+      <div><dt>Contents</dt><dd>Not declared</dd></div>
+      <div><dt>Version</dt><dd>Whatever is there now</dd></div>
+      <div><dt>Checked by</dt><dd>Nobody</dd></div>
+      <div><dt>Deliver to</dt><dd>Your machine, as root</dd></div>
+    </dl>
+  </div>
+</div>
+<main id="content" class="manifest">
+{{ rest }}
+<section>
+<h2>Opened for inspection</h2>
+{%- assign table = record.content | markdownify | split: "<table>" -%}
+<table>{{ table[1] | split: "</table>" | first }}</table>
+</section>
+</main>
+{% else %}
+<main id="content">
+{{ content }}
+</main>
+{% endif %}
+<footer>
+  <p>Wrong about something? <a href="https://github.com/{{ site.repository }}/issues/new/choose">Open an issue</a>. This page is <a href="https://github.com/{{ site.repository }}/blob/main/{{ page.path }}">{{ page.path }}</a> in the repository.</p>
+</footer>
+</body>
+</html>

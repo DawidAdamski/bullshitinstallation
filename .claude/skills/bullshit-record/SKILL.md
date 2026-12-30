@@ -24,8 +24,8 @@ one wrong claim does the opposite, so facts come before jokes.
    releases and install documentation. Drop every claim you cannot support.
 5. **Write** `record/NAME.md` in the shape of `record/ollama.md`: what it does,
    why it matters, what it could do instead, credit where it is due, until then.
-   Pick at most three problems. Quote the script in blocks that open with the
-   line number, as in ```` ```sh 162 ````.
+   Pick at most three problems. Put "Line 162:", linked to that line in the
+   source, above every quoted block.
 6. **Check** with `scripts/check-record.py`, and add a row to `record/README.md`.
 7. **Show the draft and stop.** A person decides whether it is published. Do not
    open issues or pull requests in the project you wrote about.
