@@ -26,8 +26,11 @@ cd "$work"
 export RUSTFLAGS="--remap-path-prefix=$HOME=/build --remap-path-prefix=$work=/src"
 export CFLAGS="-ffile-prefix-map=$HOME=/build -ffile-prefix-map=$work=/src"
 export CARGO_TARGET_DIR="$work/target"
-# The oldest macOS that Rust supports on Apple Silicon, same as in CI.
-export MACOSX_DEPLOYMENT_TARGET=11.0
+# The oldest macOS that Rust supports on each processor, same as in CI.
+case $target in
+  x86_64-*) export MACOSX_DEPLOYMENT_TARGET=10.12 ;;
+  *) export MACOSX_DEPLOYMENT_TARGET=11.0 ;;
+esac
 
 cargo build --release --locked --target "$target"
 binary="target/$target/release/bsi"
