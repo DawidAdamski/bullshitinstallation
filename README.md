@@ -51,7 +51,9 @@ scripts that say what they do and check what they download.
 
 - **[Ship it properly](MANIFESTO.md)**: the manifesto. Eight things we ask of
   everyone who publishes an install command: ship a package first, check what you
-  download, say what you will change and ask.
+  download, say what you will change and ask. It is also a
+  [website](https://dawidadamski.github.io/bullshitinstallation/) that you can send
+  to an author.
 - **[The Bullshit Record](record/README.md)**: real installers, read line by line.
   What Ollama, Bun, WinUtil, Hermes Agent and Homebrew do, what is dangerous about
   it, and how to fix it.
