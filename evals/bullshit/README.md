@@ -24,7 +24,8 @@ the [Bullshit Record](../../record/README.md).
 
 ## Report one
 
-Open an issue with the *Report an install command* form, or add a file:
+If a real, honest project should do better, [nominate it for a roast](https://github.com/DawidAdamski/bullshitinstallation/issues/new?template=roast.yml).
+If `bsi` got a script wrong, use the *Report a wrong verdict* form, or add a file:
 
 ```sh
 # Why: What is wrong with it, in one sentence.

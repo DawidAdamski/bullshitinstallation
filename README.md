@@ -6,7 +6,7 @@
 
 Download it, hash it, pin it, read it — *then* run it.
 
-[The manifesto](MANIFESTO.md) · [The Bullshit Record](record/README.md) · [Report an install command](evals/bullshit/README.md)
+[The manifesto](MANIFESTO.md) · [How to package it](PACKAGING.md) · [The Bullshit Record](record/README.md) · [Nominate an installer](https://github.com/DawidAdamski/bullshitinstallation/issues/new?template=roast.yml)
 
 [![CI](https://github.com/DawidAdamski/bullshitinstallation/actions/workflows/ci.yml/badge.svg)](https://github.com/DawidAdamski/bullshitinstallation/actions/workflows/ci.yml)
 [![License](https://img.shields.io/badge/license-MIT%20OR%20Apache--2.0-blue.svg)](#license)
@@ -49,14 +49,19 @@ bsi run 'curl -fsSL https://herdr.dev/install.sh | sh'
 We would like `bsi` to become useless. Software should come in packages, or with
 scripts that say what they do and check what they download.
 
-- **[Ship it properly](MANIFESTO.md)**: the manifesto. Eight things we ask of
-  everyone who publishes an install command: ship a package first, check what you
-  download, say what you will change and ask.
+- **[Ship it properly](MANIFESTO.md)**: the manifesto. Give your program to the
+  system's package manager. If you cannot, write an install script that checks what
+  it downloads, says what it will change and asks. It is also a
+  [website](https://dawidadamski.github.io/bullshitinstallation/) that you can send
+  to an author.
+- **[How to package it](PACKAGING.md)**: guides for apt, dnf, WinGet, MSI, Homebrew
+  and others, in one table per system.
 - **[The Bullshit Record](record/README.md)**: real installers, read line by line.
   What Ollama, Bun, WinUtil, Hermes Agent and Homebrew do, what is dangerous about
   it, and how to fix it.
-- **[Report an install command](evals/bullshit/README.md)** that should be on the
-  list.
+- **[Nominate an installer](https://github.com/DawidAdamski/bullshitinstallation/issues/new?template=roast.yml)**
+  for a roast. The command and a link are enough. If `bsi` was wrong about a script,
+  [report that](evals/bullshit/README.md) instead.
 
 ## Install
 

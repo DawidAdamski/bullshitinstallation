@@ -1,4 +1,4 @@
-name: Report an install command
+name: Report a wrong verdict
 description: A command bsi should have warned about, or an honest one it blocks
 title: "Install command: "
 body:
@@ -14,7 +14,6 @@ body:
       options:
         - bsi did not warn about it, or not enough
         - bsi blocks it, but it is honest
-        - It is bullshit and belongs in the collection
     validations:
       required: true
   - type: textarea

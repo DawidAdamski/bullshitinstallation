@@ -24,7 +24,10 @@ defaults:
     values: { layout: default }
   - scope: { path: MANIFESTO.md }
     values: { permalink: / }
+  - scope: { path: PACKAGING.md }
+    values: { permalink: /how-to-package/ }
   - scope: { path: record/README.md }
     values: { permalink: /record/ }
 
-exclude: [src, scripts, target, Cargo.toml, Cargo.lock, LICENSE-MIT, LICENSE-APACHE, evals/*.txt, evals/*.toml, evals/bullshit/real, evals/bullshit/made-up, packaging]
+# Pages link to the licences, packaging/ and evals/installers.toml, so those stay.
+exclude: [src, scripts, target, Cargo.toml, Cargo.lock, evals/*.txt, evals/bullshit/real, evals/bullshit/made-up]

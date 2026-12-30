@@ -80,6 +80,12 @@ td { border-top: 1px solid var(--rule); }
 td:first-child { font-weight: 700; }
 td:last-child code { white-space: nowrap; }
 
+.nominate { background: var(--strap); padding: 2rem 1.5rem; display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 1rem 2rem; }
+.nominate p { margin: 0; max-width: 30rem; font-size: 1.25rem; line-height: 1.35; font-weight: 600; }
+.nominate a { background: var(--ink); color: #fff; padding: .75rem 1.25rem; font-weight: 700; text-decoration: none; }
+.nominate a:hover { text-decoration: underline; }
+.nominate a:focus-visible { outline-color: var(--ink); }
+
 footer { border-top: 1px solid var(--rule); }
 footer p { max-width: 72rem; margin: auto; padding: 1.5rem; font-size: 1rem; }
 
