@@ -32,7 +32,7 @@ Found an install command that `bsi` gets wrong? You do not need to write code:
 report it as an issue, or add it to the
 [bullshit collection](evals/bullshit/README.md).
 
-The website is built by GitHub Pages from `MANIFESTO.md`, `record/` and the other
+The website is built by GitHub Pages from `MANIFESTO.md`, `PACKAGING.md`, `record/` and the other
 Markdown files. Its design is in `_layouts/` and `assets/`.
 
 ## Code layout

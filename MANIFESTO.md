@@ -16,6 +16,8 @@ system knows how to check it, update it and remove it. Publish that command, and
 delete the `curl … | sh` for that system. A script next to a package is not a
 second option. It is a way around the first one.
 
+Never made a package? [Here are the guides](PACKAGING.md), system by system.
+
 ## Or do it properly
 
 Sometimes there is no package: the system is rare, or the program is what installs
@@ -50,7 +52,8 @@ most of them AI tools. Hermes Agent and Ollama, which are both in our record, we
 among them. Such a page looks like the real one, and so does its command. That
 works because the real one taught everybody to paste.
 
-AI can also write a package manifest in minutes. Ask it for that.
+AI can also explain in minutes how to make a package. Ask it for that. Then read what
+you submit: some stores, such as Flathub, do not accept manifests written with AI.
 
 ## What you can do as a user
 

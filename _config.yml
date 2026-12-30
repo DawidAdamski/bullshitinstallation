@@ -24,6 +24,8 @@ defaults:
     values: { layout: default }
   - scope: { path: MANIFESTO.md }
     values: { permalink: / }
+  - scope: { path: PACKAGING.md }
+    values: { permalink: /how-to-package/ }
   - scope: { path: record/README.md }
     values: { permalink: /record/ }
 

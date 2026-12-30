@@ -21,6 +21,7 @@
 <header class="bar">
   <nav aria-label="Main">
     <a href="{{ home }}"{% if page.url == "/" %} aria-current="page"{% endif %}>Manifesto</a>
+    <a href="{{ "/how-to-package/" | relative_url }}"{% if page.url == "/how-to-package/" %} aria-current="page"{% endif %}>How to package</a>
     <a href="{{ "/record/" | relative_url }}"{% if page.url == "/record/" %} aria-current="page"{% endif %}>Record</a>
     <a href="https://github.com/{{ site.repository }}">bsi on GitHub</a>
   </nav>
@@ -73,7 +74,7 @@
 {{ after_title[1] | remove_first: list | remove_first: "</ul>" }}
 </main>
 {% else %}
-<main id="content"{% if page.url == "/record/" %} class="wide-table"{% endif %}>
+<main id="content"{% if page.url == "/record/" or page.url == "/how-to-package/" %} class="wide-table"{% endif %}>
 {{ content }}
 </main>
 {% endif %}
