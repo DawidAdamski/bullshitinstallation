@@ -1,6 +1,6 @@
 [package]
 name = "bsi"
-version = "0.2.0"
+version = "0.3.0"
 edition = "2024"
 authors = ["Dawid Adamski"]
 description = "Review and verify install scripts instead of piping them into a shell"
