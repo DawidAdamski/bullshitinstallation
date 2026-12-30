@@ -1,0 +1,42 @@
+name: Nominate an installer for a roast
+description: A real install command that belongs in the Bullshit Record
+title: "Roast: "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        We read the script, check the facts and write the entry. You only need the command and the page it is on.
+        We roast scripts, not people. If the script turns out to be fine, we say so.
+        **Found malware?** Do not post it here. Report it to the site that hosts it.
+  - type: input
+    id: project
+    attributes:
+      label: Project
+    validations:
+      required: true
+  - type: textarea
+    id: command
+    attributes:
+      label: The install command
+      description: Exactly as the project publishes it. You do not have to run it.
+      render: text
+    validations:
+      required: true
+  - type: input
+    id: page
+    attributes:
+      label: Where is it published?
+      description: A link to the project's own website, documentation or README.
+      placeholder: https://
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: What bothers you about it?
+      description: Optional. A line number helps.
+  - type: input
+    id: package
+    attributes:
+      label: Is there a package too?
+      description: Optional. For example WinGet, dnf, apt, Homebrew or Flatpak.

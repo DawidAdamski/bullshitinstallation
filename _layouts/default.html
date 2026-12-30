@@ -77,6 +77,12 @@
 {{ content }}
 </main>
 {% endif %}
+{% if page.url == "/" or page.path contains "record/" %}
+<aside class="nominate">
+  <p>Seen an installer that belongs in the record? The command and a link are enough.</p>
+  <a href="https://github.com/{{ site.repository }}/issues/new?template=roast.yml">Nominate it for a roast</a>
+</aside>
+{% endif %}
 <footer>
   <p>Wrong about something? <a href="https://github.com/{{ site.repository }}/issues/new/choose">Open an issue</a>. This page is <a href="https://github.com/{{ site.repository }}/blob/main/{{ page.path }}">{{ page.path }}</a> in the repository.</p>
 </footer>

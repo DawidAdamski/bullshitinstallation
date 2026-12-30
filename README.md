@@ -6,7 +6,7 @@
 
 Download it, hash it, pin it, read it — *then* run it.
 
-[The manifesto](MANIFESTO.md) · [The Bullshit Record](record/README.md) · [Report an install command](evals/bullshit/README.md)
+[The manifesto](MANIFESTO.md) · [The Bullshit Record](record/README.md) · [Nominate an installer](https://github.com/DawidAdamski/bullshitinstallation/issues/new?template=roast.yml)
 
 [![CI](https://github.com/DawidAdamski/bullshitinstallation/actions/workflows/ci.yml/badge.svg)](https://github.com/DawidAdamski/bullshitinstallation/actions/workflows/ci.yml)
 [![License](https://img.shields.io/badge/license-MIT%20OR%20Apache--2.0-blue.svg)](#license)
@@ -57,8 +57,9 @@ scripts that say what they do and check what they download.
 - **[The Bullshit Record](record/README.md)**: real installers, read line by line.
   What Ollama, Bun, WinUtil, Hermes Agent and Homebrew do, what is dangerous about
   it, and how to fix it.
-- **[Report an install command](evals/bullshit/README.md)** that should be on the
-  list.
+- **[Nominate an installer](https://github.com/DawidAdamski/bullshitinstallation/issues/new?template=roast.yml)**
+  for a roast. The command and a link are enough. If `bsi` was wrong about a script,
+  [report that](evals/bullshit/README.md) instead.
 
 ## Install
 

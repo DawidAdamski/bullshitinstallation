@@ -65,3 +65,5 @@ AI can also write a package manifest in minutes. Ask it for that.
 We read real installers and write down [what we find](record/README.md): the
 line, the danger and the fix. When a project fixes it, we write that down too, and
 we say thank you.
+
+Know one that belongs there? [Nominate it for a roast](https://github.com/DawidAdamski/bullshitinstallation/issues/new?template=roast.yml).

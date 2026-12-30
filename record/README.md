@@ -32,6 +32,12 @@ script does, why that is dangerous, and what the authors could do instead.
 Are you one of the authors, and we got something wrong? Open an issue, and we
 will correct it.
 
+## Nominate one
+
+Do you know an installer that deserves an entry? [Nominate it](https://github.com/DawidAdamski/bullshitinstallation/issues/new?template=roast.yml).
+The command and a link to the page are enough. We read the script, and if it is
+fine, we say so.
+
 ## Adding an entry
 
 A script starts as an eval: it is added to `evals/installers.toml`, and the
