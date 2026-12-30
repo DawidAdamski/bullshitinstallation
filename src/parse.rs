@@ -260,22 +260,16 @@ fn is_url_like(s: &str) -> bool {
 /// Pull the first http(s) URL out of an arbitrary string, including one buried
 /// inside `$(curl ...)` or `<(curl ...)`.
 fn find_url_in(text: &str) -> Option<String> {
-    let bytes = text.as_bytes();
-    let mut i = 0;
-    while i < bytes.len() {
-        if text[i..].starts_with("http://") || text[i..].starts_with("https://") {
-            let rest = &text[i..];
-            let end = rest
-                .find(|c: char| {
-                    c.is_whitespace()
-                        || matches!(c, '"' | '\'' | '|' | ';' | ')' | '(' | '<' | '>' | '`')
-                })
-                .unwrap_or(rest.len());
-            return Some(rest[..end].to_string());
-        }
-        i += 1;
-    }
-    None
+    let start = ["http://", "https://"]
+        .iter()
+        .filter_map(|scheme| text.find(scheme))
+        .min()?;
+    let url = text[start..]
+        .split(|c: char| {
+            c.is_whitespace() || matches!(c, '"' | '\'' | '|' | ';' | ')' | '(' | '<' | '>' | '`')
+        })
+        .next()?;
+    Some(url.to_string())
 }
 
 const DOWNLOADERS: &[&str] = &[
@@ -653,6 +647,13 @@ mod tests {
     #[test]
     fn encoded_command_is_refused() {
         assert!(parse("powershell -enc aQBlAHgA").is_err());
+    }
+
+    #[test]
+    fn non_ascii_text_before_the_url_is_fine() {
+        let r = p("„curl https://example.com/i.sh | sh");
+        assert_eq!(r.url.as_str(), "https://example.com/i.sh");
+        assert!(parse("zażółć").is_err());
     }
 
     #[test]

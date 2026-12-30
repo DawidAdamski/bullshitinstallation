@@ -32,6 +32,7 @@ runner free.
 | `src/fetch.rs` | HTTPS download, redirect chain, cloaking check |
 | `src/scan/rules.rs` | The 65 pattern rules |
 | `src/scan/mod.rs` | Scan engine: runs the rules and builds the report |
+| `src/scan/comments.rs` | Which lines are really comments, and safe to skip |
 | `src/scan/structural.rs` | Checks on the shape of the file: escapes, blobs, hosts |
 | `src/assess.rs` | Findings → verdict |
 | `src/report.rs` | Terminal rendering, diffs, script view |

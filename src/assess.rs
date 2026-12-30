@@ -171,11 +171,16 @@ pub fn assess(input: AssessInput<'_>) -> Assessment {
 fn grade(scan: &ScanReport, elevated: bool) -> Verdict {
     let high = scan.count(Severity::High);
     let medium = scan.count(Severity::Medium);
+    // Someone has to look at it: it may be code posing as a comment.
+    let has_commented_command = scan
+        .findings
+        .iter()
+        .any(|f| f.id == crate::scan::COMMENTED_COMMAND_ID);
     if scan.has_critical() {
         Verdict::Blocked
     } else if high >= 3 || (high >= 1 && elevated) {
         Verdict::Dangerous
-    } else if high >= 1 || medium >= 2 {
+    } else if high >= 1 || medium >= 2 || has_commented_command {
         Verdict::Caution
     } else {
         Verdict::Routine
@@ -472,6 +477,15 @@ echo "installed"
         assert_eq!(
             verdict_for("curl -fsSL https://example.com/install.sh | sh", script),
             Verdict::Blocked
+        );
+    }
+
+    #[test]
+    fn command_in_a_comment_needs_review() {
+        let script = "#!/bin/sh\n# curl https://x.tld/i.sh | sh\necho ok\n";
+        assert_eq!(
+            verdict_for("curl -fsSL https://example.com/i.sh | sh", script),
+            Verdict::Caution
         );
     }
 
