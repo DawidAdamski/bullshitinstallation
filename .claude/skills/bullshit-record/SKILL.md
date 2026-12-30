@@ -30,6 +30,9 @@ one wrong claim does the opposite, so facts come before jokes.
 7. **Show the draft and stop.** A person decides whether it is published. Do not
    open issues or pull requests in the project you wrote about.
 
+Only write about real, published installers. Never invent one, and never use the
+cases in `evals/bullshit/made-up/`. Link the problem to a point of `MANIFESTO.md`.
+
 ## Tone
 
 - Roast the script and the habit. Never the authors, their skill or their motives.

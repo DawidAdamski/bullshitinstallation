@@ -184,7 +184,7 @@ pub fn fetch(url: &Url, opts: &FetchOptions) -> Result<Fetched> {
     if url.scheme() == "http" && !opts.allow_http {
         bail!(
             "refusing to fetch over plain http:// — the script could be rewritten in transit. \
-             Pass --allow-http if you truly mean it."
+             Put https:// in front of the address, or pass --allow-http if you truly mean it."
         );
     }
     if url.scheme() != "http" && url.scheme() != "https" {

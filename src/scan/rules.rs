@@ -338,6 +338,15 @@ pub static RULES: &[Rule] = &[
         r"\bdscl\b[^\n]*\s-?authonly\b",
     ),
     r(
+        "SH039",
+        High,
+        Shell,
+        Transport,
+        "Downloads from an address without https://",
+        "PowerShell starts with plain HTTP when the address has no scheme. Anyone on the network path can answer with their own script.",
+        r"\b(?:irm|iwr|Invoke-RestMethod|Invoke-WebRequest)\s+(?:-\w+\s+)*(?:[a-zA-Z0-9-]+\.)+[a-zA-Z]{2,}/",
+    ),
+    r(
         "SH030",
         High,
         Shell,
@@ -444,7 +453,7 @@ pub static RULES: &[Rule] = &[
         SecurityTampering,
         "Changes the PowerShell execution policy",
         "Execution policy is Windows' own check on unsigned scripts. Turning it off machine-wide outlives this install.",
-        r"Set-ExecutionPolicy|-ExecutionPolicy\s+(?:Bypass|Unrestricted)|-ep\s+bypass",
+        r"(?:^|[;|{(&]|-c(?:ommand)?\s)\s*Set-ExecutionPolicy|-ExecutionPolicy\s+(?:Bypass|Unrestricted)|-ep\s+bypass",
     ),
     r(
         "PS005",
@@ -492,6 +501,15 @@ pub static RULES: &[Rule] = &[
         r"\[(?:System\.)?Reflection\.Assembly\]::Load|Add-Type[^\n]*-TypeDefinition|VirtualAlloc|VirtualProtect|AllocateVirtualMemory|ProtectVirtualMemory|MapViewOf|WriteProcessMemory|WriteVirtualMemory|RtlMoveMemory|Create(?:Remote)?Thread|QueueUserAPC|GetProcAddress|LoadLibrary|EntryPoint\s*=|Marshal::",
     ),
     r(
+        "PS028",
+        High,
+        PowerShell,
+        Transport,
+        "Downloads from an address without https://",
+        "PowerShell starts with plain HTTP when the address has no scheme. Anyone on the network path can answer with their own script.",
+        r#"\b(?:irm|iwr|Invoke-RestMethod|Invoke-WebRequest)\s+(?:-\w+\s+)*["']?(?:[a-z0-9-]+\.)+[a-z]{2,}/"#,
+    ),
+    r(
         "PS027",
         High,
         PowerShell,
@@ -534,7 +552,7 @@ pub static RULES: &[Rule] = &[
         Credentials,
         "Collects or decrypts stored secrets",
         "Confirm why an installer needs your credentials at all.",
-        r"Get-Credential|ConvertFrom-SecureString|cmdkey(?:\.exe)?\s|Get-StoredCredential|PSCredential",
+        r"Get-Credential|ConvertFrom-SecureString|cmdkey(?:\.exe)?\s|Get-StoredCredential|New-Object[^\n]*PSCredential",
     ),
     r(
         "PS014",

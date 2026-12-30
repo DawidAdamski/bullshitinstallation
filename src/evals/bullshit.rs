@@ -1,4 +1,4 @@
-//! Reported install scripts that nobody should run.
+//! Install scripts that nobody should run: real incidents and made-up test cases.
 
 use std::fmt::Write;
 use std::path::Path;
@@ -52,20 +52,22 @@ impl Sample {
 
 #[test]
 fn bullshit_matches_the_baseline() {
-    let mut paths: Vec<_> = std::fs::read_dir(evals_dir().join("bullshit"))
-        .unwrap()
+    let folder = evals_dir().join("bullshit");
+    let mut paths: Vec<_> = ["made-up", "real"]
+        .iter()
+        .flat_map(|kind| std::fs::read_dir(folder.join(kind)).unwrap())
         .map(|entry| entry.unwrap().path())
         .collect();
     paths.sort();
     let mut table = String::from("# script | verdict | findings\n");
     let mut missed = 0;
     for path in &paths {
-        let name = path.file_name().unwrap().to_string_lossy();
+        let name = path.strip_prefix(&folder).unwrap().to_string_lossy();
+        let name = name.replace('\\', "/");
         let interpreter = match path.extension().and_then(|e| e.to_str()) {
             Some("sh") => Interpreter::Sh,
             Some("ps1") => Interpreter::PowerShell,
             Some("py") => Interpreter::Python,
-            _ if name == "README.md" => continue,
             _ => panic!("{name} is not a .sh, .ps1 or .py file"),
         };
         let result = Sample::read(path, interpreter).judge();

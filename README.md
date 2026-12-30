@@ -42,6 +42,19 @@ script.
 bsi run 'curl -fsSL https://herdr.dev/install.sh | sh'
 ```
 
+## It should not be needed
+
+We would like `bsi` to become useless. Software should come in packages, or with
+scripts that say what they do and check what they download.
+
+- **[Ship it properly](MANIFESTO.md)**: what we ask of everyone who publishes an
+  install command.
+- **[The Bullshit Record](record/README.md)**: real installers, read line by line.
+  What Ollama, Bun, WinUtil, Hermes Agent and Homebrew do, what is dangerous about
+  it, and how to fix it.
+- **[Report an install command](evals/bullshit/README.md)** that should be on the
+  list.
+
 ## Install
 
 **Homebrew** (macOS / Linux)

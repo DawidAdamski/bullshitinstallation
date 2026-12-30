@@ -6,7 +6,7 @@ use once_cell::sync::Lazy;
 use regex::Regex;
 use std::collections::BTreeSet;
 
-use super::{Category, Endpoint, Finding, Hit, Lang, Script, Severity, finding};
+use super::{Category, Endpoint, Finding, Hit, Lang, LineKind, Script, Severity, finding};
 use crate::ui;
 
 const MAX_LINE_CHARS: usize = 1000;
@@ -33,6 +33,18 @@ static SECRET_RE: Lazy<Regex> = Lazy::new(|| {
     .unwrap()
 });
 
+/// A variable that receives the output of a download.
+static DOWNLOADED_TEXT_RE: Lazy<Regex> =
+    Lazy::new(|| Regex::new(r#"\b(\w+)="?(?:\$\(|`)\s*(?:curl|wget|fetch)\b"#).unwrap());
+
+/// A variable whose content is run by a shell.
+static RUN_VARIABLE_RE: Lazy<Regex> = Lazy::new(|| {
+    Regex::new(
+        r#"(?:echo|printf)\b[^|]*\$\{?(\w+)\}?["']?\s*\|\s*(?:sudo\s+)?(?:ba|z|da|k)?sh\b|(?:\beval|sh\s+-c)\s+["']?\$\{?(\w+)"#,
+    )
+    .unwrap()
+});
+
 /// Checks on the text of the script itself.
 pub(super) fn check_text(script: &Script, valid_utf8: bool) -> Vec<Finding> {
     [
@@ -42,6 +54,7 @@ pub(super) fn check_text(script: &Script, valid_utf8: bool) -> Vec<Finding> {
         long_lines(script),
         encoded_blobs(script),
         hidden_tail(script),
+        downloaded_text_is_run(script),
         mixed_line_endings(script),
         html_page(script),
         hardcoded_secrets(script),
@@ -190,6 +203,41 @@ fn encoded_blobs(script: &Script) -> Option<Finding> {
         Category::Obfuscation,
         "Contains a large encoded blob",
         "A long base64 run embedded in an install script is a payload. Decode it and review it before approving.",
+        hits,
+    )
+}
+
+/// `x=$(curl https://...)` and later `echo "$x" | sh`: the same as piping the
+/// download into a shell, in two steps.
+fn downloaded_text_is_run(script: &Script) -> Option<Finding> {
+    if script.lang != Lang::Shell {
+        return None;
+    }
+    let downloads: BTreeSet<&str> = script
+        .lines_of(LineKind::Code)
+        .flat_map(|(_, text)| DOWNLOADED_TEXT_RE.captures_iter(text))
+        .filter_map(|found| Some(found.get(1)?.as_str()))
+        .collect();
+    let hits = script
+        .lines_of(LineKind::Code)
+        .filter(|(_, text)| {
+            let mut uses = RUN_VARIABLE_RE.captures_iter(text);
+            uses.any(|found| {
+                let name = found.iter().skip(1).flatten().next();
+                name.is_some_and(|name| downloads.contains(name.as_str()))
+            })
+        })
+        .map(|(line, text)| Hit {
+            line,
+            text: text.trim().to_string(),
+        })
+        .collect();
+    finding(
+        "GEN019",
+        Severity::Critical,
+        Category::Obfuscation,
+        "Downloads another script into a variable and runs it",
+        "The script you are reviewing fetches a second script and executes it unseen. Reviewing this file gives you no assurance about what actually runs.",
         hits,
     )
 }

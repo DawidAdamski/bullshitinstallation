@@ -1,20 +1,26 @@
 # The Bullshit Record
 
 Popular install scripts, read line by line so that you do not have to, and
-roasted a little.
+roasted a little. This is the evidence behind the [manifesto](../MANIFESTO.md).
 
 None of these projects is malware. That is the point: good software keeps
-teaching people to pipe strangers into a root shell. Every entry says what the
+teaching people to paste code they have not read. Every entry says what the
 script does, why that is dangerous, and what the authors could do instead.
 
-| Project | The short version |
-| --- | --- |
-| [Ollama](ollama.md) | Publishes checksums, never looks at them, and may bring a kernel driver |
+| Project | The short version | `bsi` says |
+| --- | --- | --- |
+| [WinUtil](winutil.md) | Starts over plain HTTP, then downloads itself again as administrator | `BLOCKED` |
+| [Ollama](ollama.md) | Publishes checksums, never looks at them, and may bring a kernel driver | `DANGEROUS` |
+| [Hermes Agent](hermes.md) | "No curl\|sh", says the script you run with `curl \| bash` | `DANGEROUS` |
+| [Bun](bun.md) | Signs its checksums, then ignores them. No `https://` on Windows | `REVIEW NEEDED` |
+| [Homebrew](brew.md) | The one to copy from. Still a script from `HEAD` | `REVIEW NEEDED` |
 
 ## The rules
 
-- **Facts first.** Every claim quotes a line of the script. The script is pinned
-  to a commit, and `scripts/check-record.py` checks each quote against it.
+- **Only real scripts.** Nothing here is made up. Invented examples are for
+  testing the scanner, and they stay in [`evals/`](../evals/README.md).
+- **Facts first.** Every entry quotes the script. The script is pinned to a
+  version, and `scripts/check-record.py` checks each quote against it.
 - **Roast the script, not the people.** Nobody is called stupid or evil here.
 - **Say what is good.** If the script does something well, it gets credit.
 - **Always offer a way out.** A roast without a fix is just noise.
@@ -26,5 +32,9 @@ will correct it.
 
 ## Adding an entry
 
-Claude Code can draft one with the `bullshit-record` skill in this repository.
-A person reads and approves every entry before it is published.
+A script starts as an eval: it is added to `evals/installers.toml`, and the
+verdict of `bsi` is recorded. If reading it shows a real problem, it gets an entry
+here. If `bsi` was wrong, the scanner is fixed instead.
+
+Claude Code can draft an entry with the `bullshit-record` skill in this
+repository. A person reads and approves every one before it is published.

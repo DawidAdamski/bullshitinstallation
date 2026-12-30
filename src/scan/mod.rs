@@ -772,6 +772,35 @@ mod regression_tests {
         assert!(import("\"kernel32.dll\", EntryPoint = \"#1\"", "Harmless"));
     }
 
+    /// Found in the Atuin installer.
+    #[test]
+    fn running_a_downloaded_variable_is_critical() {
+        let is_critical =
+            |script: &str| scan(script.as_bytes(), Interpreter::Sh, None).has_critical();
+        let download = "s=$(curl -fsS https://x.tld/i.sh) || exit 1\n";
+        for run in [
+            "echo \"$s\" | sh",
+            "eval \"$s\"",
+            "sh -c \"${s}\"",
+            "printf %s \"$s\" | sudo bash",
+        ] {
+            assert!(is_critical(&format!("{download}{run}\n")), "{run}");
+        }
+        assert!(!is_critical(&format!("{download}echo \"$s\" | grep tag\n")));
+        assert!(!is_critical("s=$(uname)\necho \"$s\" | sh\n"));
+    }
+
+    /// Found in the Scoop installer.
+    #[test]
+    fn mentioning_the_execution_policy_does_not_change_it() {
+        let changes = |script: &str| ps(script).findings.iter().any(|f| f.id == "PS004");
+        assert!(!changes(
+            "Deny-Install \"please run 'Set-ExecutionPolicy RemoteSigned'\"\n"
+        ));
+        assert!(changes("  Set-ExecutionPolicy Bypass\n"));
+        assert!(changes("if ($x) { Set-ExecutionPolicy Bypass }\n"));
+    }
+
     /// Found in the docker and tailscale installers.
     #[test]
     fn quoted_command_names_in_messages_are_not_commands() {
