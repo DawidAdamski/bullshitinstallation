@@ -74,6 +74,7 @@ structural checks no grep would catch:
 - bidirectional / invisible Unicode (the "Trojan Source" technique)
 - large base64 blobs, extremely long lines, code hidden after 30+ blank lines
 - an HTML page served where a script was expected
+- commands posing as comments: a `#` line inside a multi-line string still runs
 - credential-file access *combined with* an upload primitive
 - every host the script contacts, and which of them are third parties
 
