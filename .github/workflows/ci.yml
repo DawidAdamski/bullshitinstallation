@@ -33,6 +33,7 @@ jobs:
         run: |
           python3 scripts/fetch-eval-installers.py
           cargo test --locked installers -- --ignored --nocapture
+          python3 scripts/check-record.py
 
   lint:
     name: fmt + clippy
