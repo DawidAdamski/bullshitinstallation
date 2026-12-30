@@ -49,9 +49,9 @@ bsi run 'curl -fsSL https://herdr.dev/install.sh | sh'
 We would like `bsi` to become useless. Software should come in packages, or with
 scripts that say what they do and check what they download.
 
-- **[Ship it properly](MANIFESTO.md)**: the manifesto. Eight things we ask of
-  everyone who publishes an install command: ship a package first, check what you
-  download, say what you will change and ask. It is also a
+- **[Ship it properly](MANIFESTO.md)**: the manifesto. Give your program to the
+  system's package manager. If you cannot, write an install script that checks what
+  it downloads, says what it will change and asks. It is also a
   [website](https://dawidadamski.github.io/bullshitinstallation/) that you can send
   to an author.
 - **[The Bullshit Record](record/README.md)**: real installers, read line by line.

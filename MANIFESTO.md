@@ -7,32 +7,54 @@ it: they run code they have not seen, from an address that can change its answer
 often as root. Most of these scripts are honest. That is exactly how we all
 learned to stop looking.
 
-We ask for software that is installed openly, in a way that can be checked.
+So choose one of two. **Give it to the system, or do it properly.**
 
-## What we ask of authors
+## Give it to the system
 
-1. **Ship a package first.** Homebrew, apt, dnf, WinGet, Flatpak, a signed
-   installer: they check signatures, track files and know how to uninstall. Put
-   that command at the top of the page and the script below it.
-2. **Check what you download.** If the script fetches a program, verify a digest
+If your program is in WinGet, dnf, apt, Homebrew or Flatpak, you are done. The
+system knows how to check it, update it and remove it. Publish that command, and
+delete the `curl … | sh` for that system. A script next to a package is not a
+second option. It is a way around the first one.
+
+## Or do it properly
+
+Sometimes there is no package: the system is rare, or the program is what installs
+packages. Then a script is fine, if it does this:
+
+1. **Check what you download.** If the script fetches a program, verify a digest
    or a signature before you unpack it. If you already publish checksums, use them.
-3. **Write `https://`.** In every command you publish, even when it works without.
-4. **Run what was read.** Do not download another script and run that one. Do not
+2. **Write `https://`.** In every command you publish, even when it works without.
+3. **Run what was read.** Do not download another script and run that one. Do not
    fetch yourself a second time to become administrator.
-5. **Point to a version.** `main`, `HEAD` and `latest` mean that nobody can say
+4. **Point to a version.** `main`, `HEAD` and `latest` mean that nobody can say
    what was installed yesterday.
-6. **Say it, then ask.** List what will change, wait for a yes, and only then do
+5. **Say it, then ask.** List what will change, wait for a yes, and only then do
    it. Drivers, services, browsers and shell profiles are not details.
-7. **Use root for one step, not for the whole script.** Drop it afterwards.
-8. **Leave a way back.** Document how to uninstall, and do not delete the old
+6. **Use root for one step, not for the whole script.** Drop it afterwards.
+7. **Leave a way back.** Document how to uninstall, and do not delete the old
    version before the new one is ready.
 
 None of this is new or hard. Most of it is already done by at least one project in
 [the record](record/README.md).
 
+## Why now
+
+Piping a script into a shell is older than AI. But we think AI made it an epidemic.
+New AI tools appear every week, and their first line is often `curl … | bash`. An
+assistant writes a thousand-line installer in minutes, so nobody has to ask whether
+it is needed. And the people who paste it are more often new to the terminal.
+
+Attackers noticed. In December 2026, Push Security described
+[fake install pages for at least 12 tools](https://pushsecurity.com/blog/installfix-campaign-teardown-fake-install-pages-bing-seo-poisoning),
+most of them AI tools. Hermes Agent and Ollama, which are both in our record, were
+among them. Such a page looks like the real one, and so does its command. That
+works because the real one taught everybody to paste.
+
+AI can also write a package manifest in minutes. Ask it for that.
+
 ## What you can do as a user
 
-- Look for the package before you copy the command.
+- Use the package, even if the website shows the script first.
 - If there is only a script, read it first. [`bsi`](README.md) downloads it, shows
   what it changes, and runs exactly the file you read.
 - Ask the project for a checksum, a signature or a package. Politely.

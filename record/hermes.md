@@ -55,7 +55,7 @@ would you like?".
    to the terminal during setup. Two more questions are enough.
 2. **Publish a digest of `install.sh`** next to the command, and show how to
    download, check and run it in three lines.
-3. **Move the command below the packages.** There are desktop packages for macOS
+3. **Drop the command where there is a package.** There are desktop packages for macOS
    and Windows and an APT package for Termux. A package for the command line
    version on Linux and macOS would make the script unnecessary for most people.
 

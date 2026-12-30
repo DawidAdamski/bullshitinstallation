@@ -21,7 +21,8 @@ one wrong claim does the opposite, so facts come before jokes.
    under which it runs: which system, which hardware, which option.
 4. **Try to prove yourself wrong.** Is there an opt-out? Is the check done
    elsewhere? Does the project publish checksums or signatures? Look at its
-   releases and install documentation. Drop every claim you cannot support.
+   releases and install documentation. Is there a package for the same system? Then
+   the first fix is to drop the script there. Drop every claim you cannot support.
 5. **Write** `record/NAME.md` in the shape of `record/ollama.md`: what it does,
    why it matters, what it could do instead, credit where it is due, until then.
    Pick at most three problems. Put "Line 162:", linked to that line in the

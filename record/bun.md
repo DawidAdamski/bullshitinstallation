@@ -62,8 +62,8 @@ script makes sure that this person is never the user.
    ```
 
    Checking the signature as well would be even better, because the file is there.
-3. **Put the package managers first.** Bun is on Homebrew, Scoop and npm. That is
-   the third tab of the page today.
+3. **Let the package managers do it.** Bun is on Homebrew, Scoop and npm. That is
+   the third tab of the page today. Where they work, the script can go.
 
 ## Credit where it is due
 
