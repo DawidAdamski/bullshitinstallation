@@ -11,6 +11,11 @@ url = "https://raw.githubusercontent.com/Homebrew/install/d17e74230425aaad45f4c5
 sha256 = "1a3e980f037257256f665a6dd3a67091d6f760e62459ea73c1bbd2e454c6530b"
 
 [[installer]]
+name = "bun.ps1"
+url = "https://raw.githubusercontent.com/oven-sh/bun/9749a871ac9f4fec0bc51eea60116890314e5e37/src/runtime/cli/install.ps1"
+sha256 = "11195a540a5e7ce6c6992e044b8c0dde17dbb254448098a24d21dd878c796daa"
+
+[[installer]]
 name = "deno.ps1"
 url = "https://raw.githubusercontent.com/denoland/deno_install/41d4676f8677ec16449b9e2303e7bd52ed81f03b/install.ps1"
 sha256 = "6e872db51f133afcd8cc315b303dab2d806a1429697b3070a52e57a5d77f8aac"

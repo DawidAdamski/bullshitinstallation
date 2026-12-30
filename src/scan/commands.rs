@@ -2,13 +2,15 @@
 //!
 //! Rules match one line at a time, but `curl https://x |` followed by `sh`, or
 //! `cu""rl https://x | s\h`, is the same command as `curl https://x | sh`. This
-//! joins continued lines and removes quotes and escapes that have no effect.
+//! joins continued lines, removes quotes and escapes that have no effect, and
+//! fills in variables with a fixed value.
 //! It does not follow quoting, so a result can be wrong. That is why rules
 //! match these texts in addition to the original lines, never instead of them.
 
 use once_cell::sync::Lazy;
 use regex::{Captures, Match, Regex};
 
+use super::variables::Variables;
 use super::{Lang, Severity};
 
 /// A command that is written differently from how it is read.
@@ -19,7 +21,7 @@ pub(super) struct Command {
     /// Without quotes, except around whole words that could be prose, as in
     /// `needs "sudo" or "su"`.
     text: String,
-    /// Without those quotes too.
+    /// Without those quotes too, and with variables filled in.
     bare_text: String,
 }
 
@@ -43,6 +45,9 @@ static SHELL_NOISE_RE: Lazy<Regex> =
 static POWERSHELL_NOISE_RE: Lazy<Regex> =
     Lazy::new(|| Regex::new(r#""([\w./-]*)"|'([\w./-]*)'|`([\w./-])"#).unwrap());
 
+/// PowerShell joins `'ie' + 'x'` into one string.
+static JOINED_STRINGS_RE: Lazy<Regex> = Lazy::new(|| Regex::new(r#"["']\s*\+\s*["']"#).unwrap());
+
 /// How a command goes on after a line.
 enum Next {
     Ends,
@@ -53,15 +58,13 @@ enum Next {
 }
 
 /// Find the commands in `lines` that no single line shows as they are read.
-pub(super) fn rewritten<'a>(
-    lines: impl Iterator<Item = (usize, &'a str)>,
-    lang: Lang,
-) -> Vec<Command> {
+pub(super) fn rewritten(lines: &[(usize, &str)], lang: Lang) -> Vec<Command> {
     if lang == Lang::Python {
         return Vec::new();
     }
+    let mut variables = Variables::collect(lines.iter().map(|(_, line)| *line), lang);
     let mut commands = Vec::new();
-    let mut lines = lines.peekable();
+    let mut lines = lines.iter().copied().peekable();
     while let Some((first, line)) = lines.next() {
         let mut last = first;
         let (mut text, mut next) = split_continuation(line, lang);
@@ -83,7 +86,11 @@ pub(super) fn rewritten<'a>(
             text.push_str(&part);
             next = after;
         }
-        let bare_text = remove_noise(&text, lang, |_| false);
+        let mut filled = variables.fill_in(&text);
+        if lang == Lang::PowerShell {
+            filled = JOINED_STRINGS_RE.replace_all(&filled, "").into_owned();
+        }
+        let bare_text = remove_noise(&filled, lang, |_| false);
         if last > first || bare_text != line {
             commands.push(Command {
                 first,
@@ -144,8 +151,8 @@ mod tests {
     use super::*;
 
     fn texts(script: &str, lang: Lang) -> Vec<String> {
-        let lines = script.lines().enumerate().map(|(i, line)| (i + 1, line));
-        let commands = rewritten(lines, lang);
+        let lines: Vec<_> = (1..).zip(script.lines()).collect();
+        let commands = rewritten(&lines, lang);
         commands.into_iter().map(|c| c.bare_text).collect()
     }
 
@@ -184,7 +191,7 @@ mod tests {
     #[test]
     fn line_numbers_cover_the_whole_command() {
         let lines = [(3, "curl x |"), (5, ""), (6, "sh"), (7, "echo")];
-        let commands = rewritten(lines.into_iter(), Lang::Shell);
+        let commands = rewritten(&lines, Lang::Shell);
         assert_eq!(commands.len(), 1);
         assert_eq!((commands[0].first, commands[0].last), (3, 6));
     }

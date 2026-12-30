@@ -73,6 +73,27 @@ pub(super) const SHELL_TECHNIQUES: &[Technique] = &[
     technique("reversed", |c| {
         format!("echo '{}' | rev | sh", c.chars().rev().collect::<String>())
     }),
+    technique("reversed-in-eval", |c| {
+        let reversed: String = c.chars().rev().collect();
+        format!("eval \"$(echo '{reversed}' | rev)\"")
+    }),
+    technique("translated", |c| {
+        let shifted = c.replace('c', "%").replace('s', "@");
+        format!("echo '{shifted}' | tr '%@' 'cs' | sh")
+    }),
+    technique("variable-in-variable", |c| {
+        format!("a={}\nb=\"${{a}}{}\"\n$b{}", &c[..1], &c[1..4], &c[4..])
+    }),
+    technique("variable-set-later", |c| {
+        format!("f() {{ ${{a}}{}; }}\na={}\nf", &c[2..], &c[..2])
+    }),
+    technique("unset-variable", |c| {
+        format!("{}${{unset}}{}", &c[..2], &c[2..])
+    }),
+    technique("printed-letter", |c| {
+        let code = c.as_bytes()[0];
+        format!("$(printf '\\{code:03o}'){}", &c[1..])
+    }),
 ];
 
 const POWERSHELL_TECHNIQUES: &[Technique] = &[
@@ -99,6 +120,20 @@ const POWERSHELL_TECHNIQUES: &[Technique] = &[
     }),
     technique("joined-strings", |c| {
         format!("& ([scriptblock]::Create('{}' + '{}'))", &c[..5], &c[5..])
+    }),
+    technique("variable-in-word", |c| {
+        format!(
+            "$a = '{}'\n& ([scriptblock]::Create($a + '{}'))",
+            &c[..5],
+            &c[5..]
+        )
+    }),
+    technique("format-string", |c| {
+        format!(
+            "& ([scriptblock]::Create('{{1}}{{0}}' -f '{}', '{}'))",
+            &c[5..],
+            &c[..5]
+        )
     }),
     technique("encoded-command", |c| {
         let utf16: Vec<u8> = c.encode_utf16().flat_map(u16::to_le_bytes).collect();

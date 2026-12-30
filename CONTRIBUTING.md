@@ -18,14 +18,19 @@ cargo clippy --all-targets -- -D warnings
 cargo fmt --all --check
 ```
 
-CI runs the test suite on Linux, macOS and Windows, plus `fmt` and `clippy`.
+CI runs the test suite on Linux and Windows, plus `fmt` and `clippy`. It does not
+test macOS, because GitHub rarely has a runner free for it.
 
 On an Apple Silicon Mac, `scripts/check-macos.sh` tests and builds both macOS
-targets locally, the Intel one under Rosetta. Use it when GitHub has no macOS
-runner free.
+targets locally, the Intel one under Rosetta. Run it before every release, and
+when a change could behave differently on macOS.
 
 `cargo test` also runs the evals, which compare the verdicts on known attacks with
 a recorded baseline. If your change moves one, see [`evals/README.md`](evals/README.md).
+
+Found an install command that `bsi` gets wrong? You do not need to write code:
+report it as an issue, or add it to the
+[bullshit collection](evals/bullshit/README.md).
 
 ## Code layout
 
@@ -33,9 +38,11 @@ a recorded baseline. If your change moves one, see [`evals/README.md`](evals/REA
 | --- | --- |
 | `src/parse.rs` | One-liner tokenizer and recipe extraction |
 | `src/fetch.rs` | HTTPS download, redirect chain, cloaking check |
-| `src/scan/rules.rs` | The 65 pattern rules |
+| `src/scan/rules.rs` | The pattern rules |
 | `src/scan/mod.rs` | Scan engine: runs the rules and builds the report |
 | `src/scan/comments.rs` | Which lines are really comments, and safe to skip |
+| `src/scan/commands.rs` | Joins split commands and removes disguises before the rules run |
+| `src/scan/variables.rs` | Fills in variables with a fixed value |
 | `src/scan/structural.rs` | Checks on the shape of the file: escapes, blobs, hosts |
 | `src/assess.rs` | Findings → verdict |
 | `src/report.rs` | Terminal rendering, diffs, script view |
