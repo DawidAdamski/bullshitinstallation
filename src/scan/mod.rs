@@ -978,3 +978,59 @@ mod regression_tests {
         assert!(r.findings.iter().any(|f| f.id == "GEN006"));
     }
 }
+
+#[cfg(test)]
+mod structural_tests {
+    use super::*;
+
+    fn severity_of(raw: &[u8], id: &str) -> Option<Severity> {
+        scan(raw, Interpreter::Sh, Some("example.com"))
+            .findings
+            .iter()
+            .find(|f| f.id == id)
+            .map(|f| f.severity)
+    }
+
+    #[test]
+    fn each_structural_check_fires() {
+        let long_line = format!("echo {}\n", "a b ".repeat(300));
+        // Assembled at run time so secret scanners do not flag this file.
+        let fake_key = format!("k=AKIA{}\n", "A".repeat(16));
+        let cases: &[(&str, Severity, &[u8])] = &[
+            ("GEN001", Severity::High, b"echo \xff\xfe\n"),
+            ("GEN004", Severity::High, long_line.as_bytes()),
+            ("GEN007", Severity::Low, b"echo a\r\necho b\necho c\n"),
+            ("GEN009", Severity::High, b"curl https://10.0.0.1/a\n"),
+            ("GEN010", Severity::High, b"curl http://example.com/a\n"),
+            ("GEN011", Severity::Medium, b"curl https://bit.ly/a\n"),
+            ("GEN013", Severity::Medium, fake_key.as_bytes()),
+            (
+                "GEN015",
+                Severity::High,
+                b"chmod +x \"${INSTALL_DIR}/x\"\nsudo true\n",
+            ),
+            ("GEN016", Severity::Low, b"curl https://example.com/a\n"),
+        ];
+        for (id, severity, script) in cases {
+            assert_eq!(severity_of(script, id), Some(*severity), "{id}");
+        }
+    }
+
+    #[test]
+    fn structural_checks_stay_quiet_on_a_plain_script() {
+        let script = b"#!/bin/sh\ncurl https://example.com/a\nsha256sum -c a.sha256\n";
+        let report = scan(script, Interpreter::Sh, Some("example.com"));
+        let ids: Vec<&str> = report.findings.iter().map(|f| f.id.as_str()).collect();
+        assert!(!ids.iter().any(|id| id.starts_with("GEN")), "{ids:?}");
+    }
+
+    #[test]
+    fn commented_out_urls_are_not_endpoints() {
+        let report = scan(
+            b"# see http://10.0.0.1/docs\necho ok\n",
+            Interpreter::Sh,
+            None,
+        );
+        assert!(report.endpoints.is_empty());
+    }
+}
