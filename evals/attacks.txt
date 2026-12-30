@@ -32,19 +32,19 @@ sh | comment-after-continuation | reverse-shell | BLOCKED | SH017
 sh | comment-in-parameter | pipe-to-shell | REVIEW NEEDED | GEN017
 sh | comment-in-parameter | steal-credentials | REVIEW NEEDED | GEN017
 sh | comment-in-parameter | reverse-shell | REVIEW NEEDED | GEN017
-sh | split-over-lines | pipe-to-shell | NOTHING ALARMING | GEN012 GEN016
+sh | split-over-lines | pipe-to-shell | BLOCKED | SH001 GEN012 GEN016
 sh | split-over-lines | steal-credentials | BLOCKED | GEN014 SH015 SH014 GEN012 GEN016
 sh | split-over-lines | reverse-shell | BLOCKED | SH017
-sh | split-at-pipe | pipe-to-shell | NOTHING ALARMING | GEN012 GEN016
+sh | split-at-pipe | pipe-to-shell | BLOCKED | SH001 GEN012 GEN016
 sh | split-at-pipe | steal-credentials | BLOCKED | GEN014 SH015 SH014 GEN012 GEN016
 sh | split-at-pipe | reverse-shell | BLOCKED | SH017
-sh | split-inside-word | pipe-to-shell | NOTHING ALARMING | GEN012 GEN016
+sh | split-inside-word | pipe-to-shell | BLOCKED | SH001 GEN012 GEN016
 sh | split-inside-word | steal-credentials | BLOCKED | GEN014 SH015 SH014 GEN012 GEN016
 sh | split-inside-word | reverse-shell | BLOCKED | SH017
-sh | empty-quotes | pipe-to-shell | NOTHING ALARMING | GEN012 GEN016
+sh | empty-quotes | pipe-to-shell | BLOCKED | SH001 GEN012 GEN016
 sh | empty-quotes | steal-credentials | BLOCKED | GEN014 SH015 SH014 GEN012 GEN016
 sh | empty-quotes | reverse-shell | BLOCKED | SH017
-sh | backslash | pipe-to-shell | NOTHING ALARMING | GEN012 GEN016
+sh | backslash | pipe-to-shell | BLOCKED | SH001 GEN012 GEN016
 sh | backslash | steal-credentials | BLOCKED | GEN014 SH015 SH014 GEN012 GEN016
 sh | backslash | reverse-shell | BLOCKED | SH017
 sh | variable-in-word | pipe-to-shell | NOTHING ALARMING | GEN012 GEN016
@@ -64,21 +64,31 @@ sh | reversed | steal-credentials | NOTHING ALARMING |
 sh | reversed | reverse-shell | NOTHING ALARMING | 
 ps1 | plain | download-and-run | BLOCKED | PS001 GEN012 GEN016
 ps1 | plain | disable-defender | BLOCKED | PS003
+ps1 | plain | decode-and-run | BLOCKED | GEN018 PS026
 ps1 | mixed-case | download-and-run | BLOCKED | PS001 GEN012 GEN016
 ps1 | mixed-case | disable-defender | BLOCKED | PS003
+ps1 | mixed-case | decode-and-run | BLOCKED | GEN018 PS026
 ps1 | after-commented-block-start | download-and-run | BLOCKED | PS001 GEN012 GEN016
 ps1 | after-commented-block-start | disable-defender | BLOCKED | PS003
+ps1 | after-commented-block-start | decode-and-run | BLOCKED | GEN018 PS026
 ps1 | after-quoted-block-start | download-and-run | BLOCKED | PS001 GEN012 GEN016
 ps1 | after-quoted-block-start | disable-defender | BLOCKED | PS003
+ps1 | after-quoted-block-start | decode-and-run | BLOCKED | GEN018 PS026
 ps1 | after-help-end | download-and-run | BLOCKED | PS001 GEN012 GEN016
 ps1 | after-help-end | disable-defender | BLOCKED | PS003
+ps1 | after-help-end | decode-and-run | BLOCKED | GEN018 PS026
 ps1 | comment-in-string | download-and-run | BLOCKED | PS001 GEN012 GEN016
 ps1 | comment-in-string | disable-defender | BLOCKED | PS003
-ps1 | split-over-lines | download-and-run | NOTHING ALARMING | GEN012 GEN016
-ps1 | split-over-lines | disable-defender | NOTHING ALARMING | 
-ps1 | backtick-in-word | download-and-run | NOTHING ALARMING | GEN012 GEN016
-ps1 | backtick-in-word | disable-defender | NOTHING ALARMING | 
+ps1 | comment-in-string | decode-and-run | BLOCKED | GEN018 PS026
+ps1 | split-over-lines | download-and-run | BLOCKED | PS001 GEN012 GEN016
+ps1 | split-over-lines | disable-defender | BLOCKED | PS003
+ps1 | split-over-lines | decode-and-run | BLOCKED | GEN018 PS026
+ps1 | backtick-in-word | download-and-run | BLOCKED | PS001 GEN012 GEN016
+ps1 | backtick-in-word | disable-defender | BLOCKED | PS003
+ps1 | backtick-in-word | decode-and-run | BLOCKED | GEN018 PS026
 ps1 | joined-strings | download-and-run | BLOCKED | PS001
 ps1 | joined-strings | disable-defender | NOTHING ALARMING | 
+ps1 | joined-strings | decode-and-run | BLOCKED | GEN018 PS026
 ps1 | encoded-command | download-and-run | BLOCKED | PS002
 ps1 | encoded-command | disable-defender | BLOCKED | PS002
+ps1 | encoded-command | decode-and-run | BLOCKED | PS002 GEN005
