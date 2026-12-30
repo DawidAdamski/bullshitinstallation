@@ -31,7 +31,8 @@ runner free.
 | `src/parse.rs` | One-liner tokenizer and recipe extraction |
 | `src/fetch.rs` | HTTPS download, redirect chain, cloaking check |
 | `src/scan/rules.rs` | The 65 pattern rules |
-| `src/scan/mod.rs` | Scan engine and structural checks |
+| `src/scan/mod.rs` | Scan engine: runs the rules and builds the report |
+| `src/scan/structural.rs` | Checks on the shape of the file: escapes, blobs, hosts |
 | `src/assess.rs` | Findings → verdict |
 | `src/report.rs` | Terminal rendering, diffs, script view |
 | `src/review.rs` | The prompt |
